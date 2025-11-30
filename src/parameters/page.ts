@@ -1,7 +1,7 @@
 import { MetaTagsModel } from 'models';
 
 export const defaultMetaTags: MetaTagsModel = {
-	title: 'Meta Title',
+	title: 'Parallel Beam',
 	description: 'Meta description',
 	keywords: 'meta keywords',
 	image: `${process.env.HOST}/images/meta/general.png`,
