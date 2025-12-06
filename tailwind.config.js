@@ -22,7 +22,7 @@ module.exports = {
       current: 'currentColor',
       'white': '#ffffff',
       'black': '#000000',
-      'blue': '#0066FF',
+      'blue': '#689FB3',
       'lightblue': '#d9e8ff',
       'darkpurple': '#241A24',
       'lightgrey': '#F4F5F6',
@@ -41,7 +41,11 @@ module.exports = {
       'btnblue' : "#267dff",
       'bggrey' : '#DDDDDD',
       'footer' : 'rgba(226, 223, 223, 0.75)',
-      'linegrey' : "#C4C4C4"
+      'linegrey' : "#C4C4C4",
+      'beamblue': '#2FC3EB',
+      'beamorange': '#F29F32',
+      'framepurple': '#3A163F',
+      'midnightblack': '0D0D11'
     },
     fontSize: {
       xs: ['0.75rem', { lineHeight: '1rem' }],

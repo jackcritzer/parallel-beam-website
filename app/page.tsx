@@ -1,4 +1,4 @@
-import Banner from './components/Banner/index';
+import HeroSection from './components/HeroSection/index';
 import Aboutus from './components/Aboutus/index';
 import Dedicated from './components/Dedicated/index';
 import Digital from './components/Digital/index';
@@ -17,18 +17,18 @@ import Insta from './components/Insta/index';
 export default function Home() {
   return (
     <main>
-      <Banner />
+      <HeroSection />
       <Aboutus />
       <Dedicated />
       <Digital />
       <Beliefs />
-      <Wework />
-      <Ourteam />
-      {/* <Featured /> */}
-      <Manage />
+      {/* <Wework /> */}
+      {/* <Ourteam /> */}
+      <Featured />
+      {/* <Manage /> */}
       <FAQ />
-      <Testimonials />
-      <Articles />
+      {/* <Testimonials /> */}
+      {/* <Articles /> */}
       <Joinus />
       <Insta />
     </main>

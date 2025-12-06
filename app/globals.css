@@ -106,7 +106,6 @@ html {
 .border-right {
   border-right: 1px solid rgba(196, 196, 196, 0.55);
   height: 117px;
-  padding-right: 70px;
 }
 
 @media only screen and (max-width: 1150px) {

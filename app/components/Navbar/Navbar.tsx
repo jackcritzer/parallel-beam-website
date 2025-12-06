@@ -19,8 +19,6 @@ const navigation: NavigationItem[] = [
     { name: 'About Us', href: '#aboutus-section', current: false },
     { name: 'Services', href: '#services-section', current: false },
     { name: 'FAQ', href: '#faq-section', current: false },
-    { name: 'Blog', href: '#blog-section', current: false },
-    { name: 'Testimonial', href: '#testimonial-section', current: false },
 ]
 
 function classNames(...classes: string[]) {
@@ -40,15 +38,15 @@ const Navbar = () => {
 
                             {/* LOGO */}
 
-                            <div className="font-sora flex flex-shrink-0 items-center border-right">
+                            <div className="font-sora flex flex-shrink-0 items-center border-right pr-[70px]">
                                 <Link href="/" className='text-2xl sm:text-4xl font-semibold text-black'>
-                                    <Image src="/images/brand/ParallelBeamLogoWithText.svg" alt="hero-image" width={200} height={60} />
+                                    <Image src="/images/brand/LogoWithTextBlack.svg" alt="hero-image" width={300} height={60} />
                                 </Link>
                             </div>
 
                             {/* LINKS */}
 
-                            <div className="hidden lg:flex items-center border-right ">
+                            <div className="font-sora hidden lg:flex items-center border-right px-0 flex-1 justify-center">
                                 <div className="flex justify-end space-x-4">
                                     {navigation.map((item) => (
                                         <Link
@@ -56,7 +54,7 @@ const Navbar = () => {
                                             href={item.href}
                                             className={classNames(
                                                 item.current ? 'bg-gray-900' : 'navlinks hover:text-black',
-                                                'px-3 py-4 rounded-md text-lg font-normal'
+                                                'px-3 py-4 rounded-md text-lg font-medium'
                                             )}
                                             aria-current={item.href ? 'page' : undefined}
                                         >
