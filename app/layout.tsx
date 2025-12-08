@@ -35,12 +35,12 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${sora.variable} ${inter.variable}`}>
-      <body>
-        <Navbar />
-          <Providers>
+      <body className='dark'>
+        <Providers>
+          <Navbar />
             {children}
-          </Providers>
-        <Footer />
+          <Footer />
+        </Providers>
       </body>
     </html>
   )

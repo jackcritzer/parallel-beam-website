@@ -24,7 +24,7 @@
       "@/public/*": ["public/*"],
       "@/images/*": ["public/images/*"],
       "@/components/*": ["components/*"],
-      "@/lib/*": ["lib/*"]
+      "@/lib/*": ["app/lib/*"]
     },
     "baseUrl": "."
   },

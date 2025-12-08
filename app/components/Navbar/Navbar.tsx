@@ -30,7 +30,13 @@ const Navbar = () => {
     const [isOpen, setIsOpen] = React.useState(false);
 
     return (
-        <Disclosure as="nav" className="navbar">
+        <Disclosure as="nav" className="navbar 
+            fixed top-0 left-0 right-0 z-50
+            bg-white/10 dark:bg-black/20
+            backdrop-blur-xl 
+            border-b border-white/10 
+            shadow-[0_8px_20px_rgba(0,0,0,0.15)]
+            dark:shadow-[0_8px_20px_rgba(0,0,0,0.3)]">
             <>
                 <div className="mx-auto max-w-7xl p-3 md:p-4 lg:px-8">
                     <div className="relative flex h-12 sm:h-20 items-center">
@@ -40,7 +46,7 @@ const Navbar = () => {
 
                             <div className="font-sora flex flex-shrink-0 items-center border-right pr-[70px]">
                                 <Link href="/" className='text-2xl sm:text-4xl font-semibold text-black'>
-                                    <Image src="/images/brand/LogoWithTextBlack.svg" alt="hero-image" width={300} height={60} />
+                                    <Image src="/images/brand/LogoWithTextWhiteMedium.svg" alt="hero-image" width={250} height={60} />
                                 </Link>
                             </div>
 
