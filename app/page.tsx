@@ -20,16 +20,16 @@ export default function Home() {
       <HeroSection />
       <Aboutus />
       <Dedicated />
-      <Digital />
-      <Beliefs />
+      {/* <Digital /> */}
+      {/* <Beliefs /> */}
       {/* <Wework /> */}
       {/* <Ourteam /> */}
-      <Featured />
+      {/* <Featured /> */}
       {/* <Manage /> */}
-      <FAQ />
+      {/* <FAQ /> */}
       {/* <Testimonials /> */}
       {/* <Articles /> */}
-      <Joinus />
+      {/* <Joinus /> */}
       <Insta />
     </main>
   )
