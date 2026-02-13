@@ -1,6 +1,6 @@
 import './globals.css';
-import Navbar from './components/Navbar/index';
-import Footer from './components/Footer/index';
+import Navbar from './components/marketing/home/Navbar/index';
+import Footer from './components/marketing/home/Footer/index';
 import { Sora, Inter } from "next/font/google";
 
 import { Providers } from './providers';
