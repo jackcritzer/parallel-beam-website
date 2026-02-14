@@ -28,12 +28,12 @@ export default function Card({ src, alt, width, height, className = "", isVisibl
       opacity: isVisible ? 1 : 0,
       transform: `${translatePart} ${baseRotation} scale(${isVisible ? 1 : 0.8})`,
     };
-    
+
     const hoverStyle = isHovered
-      ? { 
-          transform: `${translatePart} rotate(0deg) scale(1.05)`,
-          transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
-        }
+      ? {
+        transform: `${translatePart} rotate(0deg) scale(1.05)`,
+        transition: 'transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1)',
+      }
       : {};
 
     setStyle({ ...baseStyle, ...hoverStyle });
@@ -49,8 +49,8 @@ export default function Card({ src, alt, width, height, className = "", isVisibl
       <Image
         src={src}
         alt={alt}
-        layout="fill"
-        objectFit="cover"
+        fill
+        className="object-cover"
       />
     </div>
   );
