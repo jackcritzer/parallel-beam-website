@@ -4,18 +4,8 @@ import ImageSection from "../HeroImageSection/ImageSection";
 
 const HeroSection = () => {
     return (
-        <div className="
-                    flex 
-                    justify-center 
-                    mx-auto 
-                    sm:py-10 
-                    px-6 
-                    lg:px-8 
-                    bg-[url('/images/herosection/HeroBackground2.png')] 
-                    bg-[length:100%_auto] 
-                    bg-center 
-                    bg-no-repeat
-                    lg:pt-28
+        <div className="flex justify-center mx-auto sm:py-10 px-6 lg:px-8 lg:pt-28
+            bg-[url('/images/herosection/HeroBackground2.png')] bg-[length:100%_auto]  bg-center bg-no-repeat
         ">
             <div className='my-16 flex flex-col flex-1 max-w-7xl items-center'>
 

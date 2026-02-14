@@ -16,7 +16,7 @@ import Insta from './components/marketing/home/Insta/index';
 
 export default function Home() {
   return (
-    <main>
+    <>
       <HeroSection />
       <Aboutus />
       <Dedicated />
@@ -31,6 +31,6 @@ export default function Home() {
       {/* <Articles /> */}
       {/* <Joinus /> */}
       <Insta />
-    </main>
+    </>
   )
 }

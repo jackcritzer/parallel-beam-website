@@ -1,6 +1,6 @@
 import './globals.css';
-import Navbar from './components/marketing/home/Navbar/index';
-import Footer from './components/marketing/home/Footer/index';
+import Navbar from './components/ui/Navbar/index';
+import Footer from './components/ui/Footer/index';
 import { Sora, Inter } from "next/font/google";
 
 import { Providers } from './providers';
@@ -38,7 +38,9 @@ export default function RootLayout({
       <body className='dark'>
         <Providers>
           <Navbar />
+          <main className="pt-[var(--header-h)]">
             {children}
+          </main>
           <Footer />
         </Providers>
       </body>

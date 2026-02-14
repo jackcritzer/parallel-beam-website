@@ -1,12 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;500;600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Urbanist:wght@300;400;500;600;700;800;900&display=swap');
+/* SLICK CAROUSEL LINKS */
+@import "slick-carousel/slick/slick.css";
+@import "slick-carousel/slick/slick-theme.css";
+
 /* TAILWIND CSS LINKS */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-/* SLICK CAROUSEL LINKS */
-@import "slick-carousel/slick/slick.css";
-@import "slick-carousel/slick/slick-theme.css";
+
+:root {
+  --header-h: 110px;
+}
 
 @layer base {
   body {
@@ -125,7 +130,7 @@ html {
 
 .navlinks {
   color: rgba(0, 0, 0, 0.75);
-  
+
 }
 
 @layer components {
@@ -398,15 +403,15 @@ html {
   display: block;
 }
 
-.manage > div:nth-child(2) {
-  background-color: #00224A!important;
+.manage>div:nth-child(2) {
+  background-color: #00224A !important;
   color: #ffffff;
 }
 
-.manage > div:nth-child(2) button {
+.manage>div:nth-child(2) button {
   color: #ffffff;
 }
 
-.manage > div:nth-child(2) h3 {
+.manage>div:nth-child(2) h3 {
   color: #747474;
 }
