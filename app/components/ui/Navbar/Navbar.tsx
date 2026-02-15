@@ -9,6 +9,7 @@ import { Bars3Icon } from "@heroicons/react/24/outline";
 import Drawer from "./Drawer";
 import Drawerdata from "./Drawerdata";
 import Contactusform from "./Contactus";
+import ThemeToggle from "./ThemeToggle";
 
 type NavItem = { label: string; href: string; match?: "exact" | "startsWith" };
 
@@ -21,7 +22,7 @@ function linkClass(active: boolean) {
     // match your styling conventions while adding an "active" state
     return [
         "px-3 py-4 rounded-md text-lg font-medium transition",
-        active ? "text-white" : "text-white/80 hover:text-white",
+        active ? "text-black" : "text-black/80 hover:text-black",
     ].join(" ");
 }
 
@@ -66,8 +67,15 @@ const Navbar = () => {
         }
 
         loadCartQty();
+
+        function onCartUpdated() {
+            loadCartQty();
+        }
+
+        window.addEventListener("pb:cart-updated", onCartUpdated);
         return () => {
             cancelled = true;
+            window.removeEventListener("pb:cart-updated", onCartUpdated);
         };
     }, [pathname]);
 
@@ -93,7 +101,7 @@ const Navbar = () => {
                             <div className="font-sora flex flex-shrink-0 items-center border-right pr-[70px]">
                                 <Link href="/" className="text-2xl sm:text-4xl font-semibold text-black">
                                     <Image
-                                        src="/images/brand/LogoWithTextWhiteMedium.svg"
+                                        src="/images/brand/LogoWithTextBlackMedium.svg"
                                         alt="Parallel Beam"
                                         width={250}
                                         height={60}
@@ -123,10 +131,10 @@ const Navbar = () => {
 
                                         return (
                                             <Link key={item.href} href={item.href} className={linkClass(active)}>
-                                                <span className="inline-flex items-center gap-2">
+                                                <span className="inline-flex items-center gap-2 overflow-visible">
                                                     {item.label}
                                                     {isCart && cartQty > 0 ? (
-                                                        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-white/15 px-2 py-0.5 text-xs text-white">
+                                                        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-white/15 px-2 py-0.5 text-xs text-black border border-1 border-black">
                                                             {cartQty}
                                                         </span>
                                                     ) : null}
@@ -142,6 +150,8 @@ const Navbar = () => {
                                 {/* Keep your existing contact component */}
                                 <Contactusform />
                             </div>
+
+                            {/* <ThemeToggle /> */}
                         </div>
 
                         {/* MOBILE: menu icon */}

@@ -91,17 +91,109 @@ export const CART_GET = /* GraphQL */ `
         }
         lines(first: 50) {
             nodes {
-            id
-            quantity
-            merchandise {
-                ... on ProductVariant {
                 id
-                title
-                product { title handle }
-                price { amount currencyCode }
+                quantity
+                merchandise {
+                    ... on ProductVariant {
+                        id
+                        title
+                        image {
+                            url
+                            altText
+                        }
+                        product { title handle }
+                        price { amount currencyCode }
+                    }
+                }
+            }
+        }
+        }
+    }
+`;
+
+// Update quantity (or other line fields) for existing cart lines.
+// IMPORTANT: uses cart line IDs (line.id), not variant IDs.
+export const CART_LINES_UPDATE = /* GraphQL */ `
+    mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
+        cartLinesUpdate(cartId: $cartId, lines: $lines) {
+        cart {
+            id
+            checkoutUrl
+            totalQuantity
+            cost {
+            totalAmount {
+                amount
+                currencyCode
+            }
+            }
+            lines(first: 50) {
+            nodes {
+                id
+                quantity
+                merchandise {
+                ... on ProductVariant {
+                    id
+                    title
+                    product {
+                    title
+                    handle
+                    }
+                    price {
+                    amount
+                    currencyCode
+                    }
+                }
                 }
             }
             }
+        }
+        userErrors {
+            field
+            message
+        }
+        }
+    }
+`;
+
+// Remove one or more cart lines from a cart.
+// IMPORTANT: lineIds are cart line IDs (line.id).
+export const CART_LINES_REMOVE = /* GraphQL */ `
+    mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
+        cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
+        cart {
+            id
+            checkoutUrl
+            totalQuantity
+            cost {
+            totalAmount {
+                amount
+                currencyCode
+            }
+            }
+            lines(first: 50) {
+            nodes {
+                id
+                quantity
+                merchandise {
+                ... on ProductVariant {
+                    id
+                    title
+                    product {
+                    title
+                    handle
+                    }
+                    price {
+                    amount
+                    currencyCode
+                    }
+                }
+                }
+            }
+            }
+        }
+        userErrors {
+            field
+            message
         }
         }
     }

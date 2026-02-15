@@ -12,15 +12,37 @@
 
 :root {
   --header-h: 110px;
+
+  /* Theme tokens */
+  --bg: #f9fafb;
+  --surface: rgba(255, 255, 255, 0.9);
+  --border: rgba(0, 0, 0, 0.08);
+  --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  --dot: rgba(0, 0, 0, 0.06);
+  --accent-glow: rgba(56, 189, 248, 0.15);
+  /* beam-blue style */
 }
 
 @layer base {
   body {
-    @apply bg-white transition-colors duration-300;
-  }
+    background-color: var(--bg);
 
-  .dark body {
-    @apply bg-black;
+    /* Dots */
+    background-image:
+      radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0),
+      radial-gradient(circle at 1px 1px, var(--accent-glow) 1px, transparent 0);
+
+    background-size:
+      22px 22px,
+      22px 22px,
+      600px 600px;
+
+    background-position:
+      0 0,
+      11px 11px,
+      center;
+
+    transition: background-color 300ms ease;
   }
 }
 
@@ -141,6 +163,21 @@ html {
 
   .dark .navlinks {
     @apply text-white hover:text-beamblue;
+  }
+
+  .surface {
+    background: var(--surface);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    border-radius: 2rem;
+  }
+
+  .card-surface {
+    background: white;
+    border: 1px solid var(--border);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+    border-radius: 1.5rem;
   }
 }
 

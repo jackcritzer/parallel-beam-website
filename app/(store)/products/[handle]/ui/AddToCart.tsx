@@ -31,6 +31,7 @@ export default function AddToCart({
             setStatus(e.message || "Failed");
         } finally {
             setLoading(false);
+            window.dispatchEvent(new Event("pb:cart-updated"));
         }
     }
 
