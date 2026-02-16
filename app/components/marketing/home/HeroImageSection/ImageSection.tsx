@@ -16,7 +16,7 @@ export default function ImageSection() {
   }, []);
 
   return (
-    <div className="w-11/12 min-h-screen flex items-center justify-center relative overflow-visible">
+    <div className="w-11/12 flex items-center justify-center relative overflow-visible">
       <div className="absolute inset-0" style={{ filter: 'blur(5px)' }}></div>
       {/* <DotPattern className="z-0" /> */}
       <div className="max-w-7xl w-full flex flex-col lg:flex-row items-center justify-between rounded-xl relative z-10 gap-[100px]">
@@ -67,7 +67,7 @@ export default function ImageSection() {
               height={259}
               className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] sm:w-[420px] md:w-[490px] lg:w-[490px]"
               isVisible={isVisible}
-              initialTransform="translate(-45%, -120%) rotate(8deg)"
+              initialTransform="translate(-43%, -120%) rotate(8deg)"
             />
             <Card
               src="/images/herosection/hero2.jpg"

@@ -1,0 +1,156 @@
+import Link from "next/link";
+import Image from "next/image";
+import { shopifyFetch } from "@/app/lib/shopify/client";
+import { PRODUCT_FEATURED_BY_HANDLE, PRODUCTS_LIST } from "@/app/lib/shopify/queries";
+import { formatMoney } from "@/app/lib/utils/money";
+
+type ProductsListResp = {
+    products: {
+        nodes: Array<{
+            id: string;
+            title: string;
+            handle: string;
+            featuredImage: { url: string; altText: string | null } | null;
+            priceRange: {
+                minVariantPrice: { amount: string; currencyCode: string };
+            };
+        }>;
+    };
+};
+
+type FeaturedProductResp = {
+    product: null | {
+        id: string;
+        title: string;
+        handle: string;
+        description: string;
+        featuredImage: { url: string; altText: string | null } | null;
+        priceRange: {
+            minVariantPrice: { amount: string; currencyCode: string };
+        };
+    };
+};
+
+export default async function ShopPage() {
+    const featuredHandle = "vacuum-holddown";
+
+    const [featuredRes, listRes] = await Promise.all([
+        shopifyFetch<FeaturedProductResp>({
+            query: PRODUCT_FEATURED_BY_HANDLE,
+            variables: { handle: featuredHandle },
+            cache: "no-store",
+        }),
+        shopifyFetch<ProductsListResp>({
+            query: PRODUCTS_LIST,
+            variables: { first: 24 },
+            cache: "no-store",
+        }),
+    ]);
+
+    const featured = featuredRes.product;
+    const productsAll = listRes.products.nodes;
+    const products = productsAll //.filter((p) => p.handle !== featuredHandle);
+
+    return (
+        <div>
+            <div className="flex items-end justify-between gap-4">
+                <div>
+                    <h1 className="text-3xl font-semibold text-black">Shop</h1>
+                    <p className="mt-2 text-black/70">Workholding, accessories, and small-run shop items.</p>
+                </div>
+            </div>
+
+            {/* Featured */}
+            {featured ? (
+                <div className="mt-8 rounded-3xl border border-black/10 bg-white/80 p-5 shadow-[0_20px_40px_rgba(0,0,0,0.08)] sm:p-8">
+                    <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
+                        <div>
+                            <div className="text-xs tracking-widest text-black/50">FEATURED</div>
+                            <h2 className="mt-2 text-3xl font-semibold text-black">{featured.title}</h2>
+
+                            <p className="mt-3 max-w-prose text-black/70 leading-relaxed">
+                                {featured.description}
+                            </p>
+
+                            <div className="mt-4 text-black">
+                                <span className="text-lg font-medium">
+                                    {formatMoney(
+                                        featured.priceRange.minVariantPrice.amount,
+                                        featured.priceRange.minVariantPrice.currencyCode
+                                    )}
+                                </span>
+                                <span className="ml-2 text-sm text-black/50">Starting price</span>
+                            </div>
+
+                            <div className="mt-6 flex flex-wrap items-center gap-3">
+                                <Link
+                                    href={`/products/${featured.handle}`}
+                                    className="rounded-full border border-black/10 bg-black/5 px-5 py-2 text-sm text-black hover:bg-black/10"
+                                >
+                                    View details
+                                </Link>
+                                <Link href="/cart" className="text-sm text-black/60 hover:text-black">
+                                    Go to cart →
+                                </Link>
+                            </div>
+                        </div>
+
+                        <div className="relative overflow-hidden rounded-2xl border border-black/10 bg-black/5">
+                            <div className="relative aspect-[4/3] w-full">
+                                {featured.featuredImage?.url ? (
+                                    <Image
+                                        src={featured.featuredImage.url}
+                                        alt={featured.featuredImage.altText ?? featured.title}
+                                        fill
+                                        className="object-cover"
+                                        sizes="(max-width: 1024px) 100vw, 560px"
+                                        priority
+                                    />
+                                ) : null}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            ) : null}
+
+            {/* Grid */}
+            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {products.map((p) => {
+                    const price = p.priceRange.minVariantPrice;
+                    return (
+                        <Link
+                            key={p.id}
+                            href={`/products/${p.handle}`}
+                            className="group rounded-2xl border border-black/10 bg-white/70 p-4 hover:bg-white/90 transition shadow-[0_10px_25px_rgba(0,0,0,0.06)]"
+                        >
+                            <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-black/10 bg-black/5">
+                                {p.featuredImage?.url ? (
+                                    <Image
+                                        src={p.featuredImage.url}
+                                        alt={p.featuredImage.altText ?? p.title}
+                                        fill
+                                        className="object-cover group-hover:scale-[1.02] transition"
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                    />
+                                ) : null}
+                            </div>
+
+                            <div className="mt-4 flex items-start justify-between gap-3">
+                                <div className="min-w-0">
+                                    <div className="truncate text-base font-medium text-black">{p.title}</div>
+                                    <div className="mt-1 text-sm text-black/70">
+                                        {formatMoney(price.amount, price.currencyCode)}
+                                    </div>
+                                </div>
+
+                                <span className="shrink-0 rounded-full border border-black/10 bg-black/5 px-3 py-1 text-sm text-black/80 group-hover:text-black">
+                                    View
+                                </span>
+                            </div>
+                        </Link>
+                    );
+                })}
+            </div>
+        </div>
+    );
+}

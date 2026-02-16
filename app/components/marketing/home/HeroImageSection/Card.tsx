@@ -41,7 +41,7 @@ export default function Card({ src, alt, width, height, className = "", isVisibl
 
   return (
     <div
-      className={`absolute shadow-[0_25px_70px_rgba(63,180,255,0.28)] rounded-[1.5rem] sm:rounded-3xl border border-[#3FB4FF]/20 backdrop-blur-xl overflow-hidden ${className}`}
+      className={`absolute shadow-[0_25px_70px_rgba(28,50,58,0.16)] rounded-[1.5rem] sm:rounded-3xl border-[#3FB4FF]/20 backdrop-blur-xl overflow-hidden ${className}`}
       style={style}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}

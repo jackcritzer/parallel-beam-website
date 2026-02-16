@@ -86,7 +86,7 @@ const Navbar = () => {
         navbar
         fixed top-0 left-0 right-0 z-50
         h-[var(--header-h)]
-        bg-white/10 dark:bg-black/20
+        bg-[#ffffffc9]
         backdrop-blur-xl
         border-b border-white/10
         shadow-[0_8px_20px_rgba(0,0,0,0.15)]

@@ -198,3 +198,47 @@ export const CART_LINES_REMOVE = /* GraphQL */ `
         }
     }
 `;
+
+export const PRODUCTS_LIST = /* GraphQL */ `
+  query ProductsList($first: Int!) {
+    products(first: $first) {
+      nodes {
+        id
+        title
+        handle
+        featuredImage {
+          url
+          altText
+        }
+        priceRange {
+          minVariantPrice {
+            amount
+            currencyCode
+          }
+        }
+      }
+    }
+  }
+`;
+
+
+export const PRODUCT_FEATURED_BY_HANDLE = /* GraphQL */ `
+  query FeaturedProductByHandle($handle: String!) {
+    product(handle: $handle) {
+      id
+      title
+      handle
+      description
+      featuredImage {
+        url
+        altText
+      }
+      priceRange {
+        minVariantPrice {
+          amount
+          currencyCode
+        }
+      }
+    }
+  }
+`;

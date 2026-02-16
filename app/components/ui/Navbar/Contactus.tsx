@@ -49,7 +49,7 @@ const Contactusform = () => {
                     </button>
                 </div> */}
                 <div className='hidden lg:block'>
-                    <button type="button" className='font-sora justify-end text-xl font-medium bg-transparent py-4 px-6 lg:px-12 navbutton rounded-full hover:bg-beamblue hover:text-white' onClick={openModal}>
+                    <button type="button" className='font-sora justify-end text-xl font-medium bg-transparent py-4 px-6 lg:px-12 navbutton rounded-full text-black' onClick={openModal}>
                         Contact Us
                     </button>
                 </div>

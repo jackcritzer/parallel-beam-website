@@ -16,8 +16,8 @@
   /* Theme tokens */
   --bg: #f9fafb;
   --surface: rgba(255, 255, 255, 0.9);
-  --border: rgba(0, 0, 0, 0.08);
-  --shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+  --border: rgba(0, 0, 0, 0.04);
+  --shadow: 0 20px 40px rgba(0, 0, 0, 0.04);
   --dot: rgba(0, 0, 0, 0.06);
   --accent-glow: rgba(56, 189, 248, 0.15);
   /* beam-blue style */
@@ -148,7 +148,7 @@ html {
 }
 
 .navbutton {
-  border: 1px solid rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(0, 0, 0, 0.35);
 }
 
 .navlinks {
@@ -170,7 +170,8 @@ html {
     backdrop-filter: blur(8px);
     border: 1px solid var(--border);
     box-shadow: var(--shadow);
-    border-radius: 2rem;
+    border-radius: 1.25rem;
+    padding: 3rem 5rem;
   }
 
   .card-surface {

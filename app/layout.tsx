@@ -41,7 +41,7 @@ export default function RootLayout({
 						<Navbar />
 					</header>
 					<main className="pt-[calc(32px+var(--header-h))] flex-1 px-4 pb-10">
-						<div className="mx-auto max-w-6xl surface p-1 sm:p-12">
+						<div className="mx-auto max-w-6xl surface p-1 sm:px-12 sm:py-16">
 							{children}
 						</div>
 					</main>
