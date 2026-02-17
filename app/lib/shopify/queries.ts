@@ -1,27 +1,79 @@
+export const DEBUG_QUERY = `
+    query DebugMetafield($handle: String!) {
+        product(handle: $handle) {
+            id
+            handle
+            sections: metafield(namespace: "custom", key: "sections") {
+                namespace
+                key
+                type
+                value
+        }
+    }
+}
+`
+
 export const PRODUCT_BY_HANDLE = /* GraphQL */ `
     query ProductByHandle($handle: String!) {
         product(handle: $handle) {
-        id
-        title
-        description
-        handle
-        images(first: 10) {
-            nodes {
-            url
-            altText
-            }
-        }
-        variants(first: 50) {
-            nodes {
             id
             title
-            availableForSale
-            price {
-                amount
-                currencyCode
+            description
+            handle
+            images(first: 10) {
+                nodes {
+                    url
+                    altText
+                }
             }
+            variants(first: 50) {
+                nodes {
+                    id
+                    title
+                    availableForSale
+                    price {
+                        amount
+                        currencyCode
+                    }
+                }
             }
-        }
+            pdpSections: metafield(namespace: "custom", key: "sections") {
+                references(first: 20) {
+                    nodes {
+                        ... on Metaobject {
+                            id
+                            handle
+                            type
+                            fields {
+                                key
+                                type
+                                value
+
+                                # for fields like spec_rows that are references
+                                references(first: 50) {
+                                    nodes {
+                                        ... on Metaobject {
+                                            id
+                                            handle
+                                            type
+                                            fields {
+                                                key
+                                                type
+                                                value
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            shortDescription: metafield(namespace: "custom", key: "short_description") { value }
+            leadTime: metafield(namespace: "custom", key: "lead_time") { value }
+            shippingSummary: metafield(namespace: "custom", key: "shipping_summary") { value }
+            supportNote: metafield(namespace: "custom", key: "support_note") { value }
+            compatibility: metafield(namespace: "custom", key: "compatibility") { value }
         }
     }
 `;
@@ -200,45 +252,51 @@ export const CART_LINES_REMOVE = /* GraphQL */ `
 `;
 
 export const PRODUCTS_LIST = /* GraphQL */ `
-  query ProductsList($first: Int!) {
-    products(first: $first) {
-      nodes {
-        id
-        title
-        handle
-        featuredImage {
-          url
-          altText
+    query ProductsList($first: Int!) {
+        products(first: $first) {
+            nodes {
+                id
+                title
+                handle
+                featuredImage {
+                    url
+                    altText
+                }
+                priceRange {
+                    minVariantPrice {
+                        amount
+                        currencyCode
+                    }
+                }
+                cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") {
+                    value
+                }
+            }
         }
-        priceRange {
-          minVariantPrice {
-            amount
-            currencyCode
-          }
-        }
-      }
     }
-  }
 `;
 
 
 export const PRODUCT_FEATURED_BY_HANDLE = /* GraphQL */ `
-  query FeaturedProductByHandle($handle: String!) {
-    product(handle: $handle) {
-      id
-      title
-      handle
-      description
-      featuredImage {
-        url
-        altText
-      }
-      priceRange {
-        minVariantPrice {
-          amount
-          currencyCode
+    query FeaturedProductByHandle($handle: String!) {
+        product(handle: $handle) {
+            id
+            title
+            handle
+            description
+            featuredImage {
+                url
+                altText
+            }
+            priceRange {
+                minVariantPrice {
+                    amount
+                    currencyCode
+                }
+            }
+            cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") {
+                value
+            }
         }
-      }
     }
-  }
 `;

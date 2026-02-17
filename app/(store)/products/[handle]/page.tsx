@@ -1,25 +1,32 @@
 // app/(store)/products/[handle]/page.tsx
 import { shopifyFetch } from "@/app/lib/shopify/client";
-import { PRODUCT_BY_HANDLE } from "@/app/lib/shopify/queries";
+import { PRODUCT_BY_HANDLE, DEBUG_QUERY } from "@/app/lib/shopify/queries";
 import AddToCart from "./ui/AddToCart";
 import Container from "@/app/components/ui/Container";
 import ProductImageCarousel from "@/app/components/store/ProductImageCarousel";
 import { formatMoney } from "@/app/lib/utils/money";
+import { normalizePdpSections } from "@/lib/shopify/pdp";
+import { ProductSections } from "@/app/components/store/product/ProductSections";
+import type {
+    ShopifyImage,
+    ShopifyProductVariant,
+    ShopifyMetafieldWithReferences
+} from "@/lib/shopify/types";
+
 import Link from "next/link";
 
-type ProductQuery = {
+export type ProductQuery = {
     product: null | {
         title: string;
         description: string;
-        images: { nodes: Array<{ url: string; altText: string | null }> };
-        variants: {
-            nodes: Array<{
-                id: string;
-                title: string;
-                availableForSale: boolean;
-                price: { amount: string; currencyCode: string };
-            }>;
-        };
+        images: { nodes: ShopifyImage[] };
+        variants: { nodes: ShopifyProductVariant[] };
+        pdpSections: ShopifyMetafieldWithReferences;
+        shortDescription: null | { value: string | null };
+        leadTime: null | { value: string | null };
+        shippingSummary: null | { value: string | null };
+        supportNote: null | { value: string | null };
+        compatibility: null | { value: string | null };
     };
 };
 
@@ -40,6 +47,11 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
     const firstVariant = product.variants.nodes[0];
     const images = product.images.nodes;
 
+    // after fetching product
+    const sections = normalizePdpSections(product.pdpSections?.references?.nodes);
+
+    const compatibility: string[] = product.compatibility?.value ? JSON.parse(product.compatibility.value) : [];
+
     return (
         <Container>
             {/* Top: Gallery + Purchase */}
@@ -57,9 +69,25 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                             {formatMoney(firstVariant.price.amount, firstVariant.price.currencyCode)}
                         </div>
 
-                        <div className="mt-3 text-black/70 leading-relaxed">
-                            {product.description}
-                        </div>
+                        {product.shortDescription?.value ? (
+                            <div className="mt-3 text-black/70 leading-relaxed whitespace-pre-line">
+                                {product.shortDescription.value}
+                            </div>
+                        ) : null}
+
+                        {compatibility.length > 0 ? (
+                            <div className="mt-4 flex flex-wrap gap-2">
+                                {compatibility.slice(0, 6).map((item) => (
+                                    <span
+                                        key={item}
+                                        className="inline-flex items-center rounded-full border border-black/10 bg-white px-2.5 py-1 text-xs text-black/70"
+                                    >
+                                        {item}
+                                    </span>
+                                ))}
+                            </div>
+                        ) : null}
+
 
                         <div className="mt-6">
                             <AddToCart
@@ -71,10 +99,11 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                             />
                         </div>
 
-                        {/* Small trust + utility row */}
                         <div className="mt-6 grid gap-2 text-sm text-black/60">
-                            <div>• Designed for real shop use</div>
-                            <div>• Clear lead time and support</div>
+                            {product.leadTime?.value ? <div>• {product.leadTime.value}</div> : null}
+                            {product.shippingSummary?.value ? <div>• {product.shippingSummary.value}</div> : null}
+                            {product.supportNote?.value ? <div>• {product.supportNote.value}</div> : null}
+
                             <div>
                                 • Questions?{" "}
                                 <Link href="/#contact-section" className="text-black underline underline-offset-4">
@@ -86,58 +115,7 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                 </div>
             </div>
 
-            {/* Bottom: Minimal hardware sections */}
-            <div className="mt-12 grid gap-6 lg:grid-cols-3">
-                <section className="rounded-3xl border border-black/10 bg-white/70 p-6 shadow-[0_10px_25px_rgba(0,0,0,0.06)] lg:col-span-2">
-                    <h2 className="text-lg font-semibold text-black">Overview</h2>
-                    <p className="mt-3 text-black/70 leading-relaxed">
-                        Add a short, practical description here that explains what this does in a CNC workflow,
-                        why it’s useful, and who it’s for. Keep it concrete and shop-focused.
-                    </p>
-
-                    <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-black/10 bg-black/5 p-4">
-                            <div className="text-sm font-medium text-black">Compatibility</div>
-                            <ul className="mt-2 space-y-1 text-sm text-black/70">
-                                <li>• Router/table size: ___</li>
-                                <li>• Material: MDF / phenolic / aluminum (___)</li>
-                                <li>• Vacuum source: shop vac / pump (___)</li>
-                            </ul>
-                        </div>
-
-                        <div className="rounded-2xl border border-black/10 bg-black/5 p-4">
-                            <div className="text-sm font-medium text-black">What’s included</div>
-                            <ul className="mt-2 space-y-1 text-sm text-black/70">
-                                <li>• Vacuum plate</li>
-                                <li>• Gasket material</li>
-                                <li>• Hardware + fittings</li>
-                            </ul>
-                        </div>
-                    </div>
-                </section>
-
-                <aside className="rounded-3xl border border-black/10 bg-white/70 p-6 shadow-[0_10px_25px_rgba(0,0,0,0.06)]">
-                    <h2 className="text-lg font-semibold text-black">Lead time & shipping</h2>
-                    <ul className="mt-3 space-y-2 text-sm text-black/70">
-                        <li>• Lead time: ___ business days</li>
-                        <li>• Ships from: Chicago, IL (edit if needed)</li>
-                        <li>• Returns: see policy</li>
-                    </ul>
-
-                    <div className="mt-6 rounded-2xl border border-black/10 bg-black/5 p-4">
-                        <div className="text-sm font-medium text-black">Need a custom version?</div>
-                        <p className="mt-2 text-sm text-black/70">
-                            If you need a different size, pattern, or mounting scheme, we can quote a custom build.
-                        </p>
-                        <Link
-                            href="/#contact-section"
-                            className="mt-3 inline-flex text-sm text-black underline underline-offset-4"
-                        >
-                            Request a quote →
-                        </Link>
-                    </div>
-                </aside>
-            </div>
+            <ProductSections sections={sections} />
         </Container>
     );
 }

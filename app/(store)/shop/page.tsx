@@ -14,6 +14,7 @@ type ProductsListResp = {
             priceRange: {
                 minVariantPrice: { amount: string; currencyCode: string };
             };
+            cardSubtitle: null | { value: string | null };
         }>;
     };
 };
@@ -28,6 +29,7 @@ type FeaturedProductResp = {
         priceRange: {
             minVariantPrice: { amount: string; currencyCode: string };
         };
+        cardSubtitle: null | { value: string | null };
     };
 };
 
@@ -49,14 +51,14 @@ export default async function ShopPage() {
 
     const featured = featuredRes.product;
     const productsAll = listRes.products.nodes;
-    const products = productsAll //.filter((p) => p.handle !== featuredHandle);
+    const products = productsAll.filter((p) => p.handle !== featuredHandle);
 
     return (
         <div>
             <div className="flex items-end justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-semibold text-black">Shop</h1>
-                    <p className="mt-2 text-black/70">Workholding, accessories, and small-run shop items.</p>
+                    <p className="mt-2 text-black/70">CNC fixtures, engineered tools, and precision-crafted shop projects.</p>
                 </div>
             </div>
 
@@ -65,32 +67,25 @@ export default async function ShopPage() {
                 <div className="mt-8 rounded-3xl border border-black/10 bg-white/80 p-5 shadow-[0_20px_40px_rgba(0,0,0,0.08)] sm:p-8">
                     <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
                         <div>
-                            <div className="text-xs tracking-widest text-black/50">FEATURED</div>
+                            {/* <div className="text-xs tracking-widest text-black/50">FEATURED</div> */}
                             <h2 className="mt-2 text-3xl font-semibold text-black">{featured.title}</h2>
 
                             <p className="mt-3 max-w-prose text-black/70 leading-relaxed">
                                 {featured.description}
                             </p>
 
-                            <div className="mt-4 text-black">
+                            <div className="mt-4 text-black flex justify-between">
                                 <span className="text-lg font-medium">
                                     {formatMoney(
                                         featured.priceRange.minVariantPrice.amount,
                                         featured.priceRange.minVariantPrice.currencyCode
                                     )}
                                 </span>
-                                <span className="ml-2 text-sm text-black/50">Starting price</span>
-                            </div>
-
-                            <div className="mt-6 flex flex-wrap items-center gap-3">
                                 <Link
                                     href={`/products/${featured.handle}`}
                                     className="rounded-full border border-black/10 bg-black/5 px-5 py-2 text-sm text-black hover:bg-black/10"
                                 >
                                     View details
-                                </Link>
-                                <Link href="/cart" className="text-sm text-black/60 hover:text-black">
-                                    Go to cart →
                                 </Link>
                             </div>
                         </div>
@@ -102,7 +97,7 @@ export default async function ShopPage() {
                                         src={featured.featuredImage.url}
                                         alt={featured.featuredImage.altText ?? featured.title}
                                         fill
-                                        className="object-cover"
+                                        className="object-cover group-hover:scale-[1.02] transition"
                                         sizes="(max-width: 1024px) 100vw, 560px"
                                         priority
                                     />
@@ -112,6 +107,10 @@ export default async function ShopPage() {
                     </div>
                 </div>
             ) : null}
+
+            <h2 className="mt-14 text-sm font-semibold tracking-tight text-black/70">
+                All Products
+            </h2>
 
             {/* Grid */}
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -138,13 +137,18 @@ export default async function ShopPage() {
                             <div className="mt-4 flex items-start justify-between gap-3">
                                 <div className="min-w-0">
                                     <div className="truncate text-base font-medium text-black">{p.title}</div>
-                                    <div className="mt-1 text-sm text-black/70">
+                                    {p.cardSubtitle?.value ? (
+                                        <p className="mt-1 text-sm text-black/60 line-clamp-1">
+                                            {p.cardSubtitle.value}
+                                        </p>
+                                    ) : null}
+                                    <p className="mt-2 text-sm font-medium text-black">
                                         {formatMoney(price.amount, price.currencyCode)}
-                                    </div>
+                                    </p>
                                 </div>
 
                                 <span className="shrink-0 rounded-full border border-black/10 bg-black/5 px-3 py-1 text-sm text-black/80 group-hover:text-black">
-                                    View
+                                    View details
                                 </span>
                             </div>
                         </Link>
