@@ -1,15 +1,46 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+
+import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
+
+type VariantOption = {
+    id: string;
+    title: string;
+    availableForSale: boolean;
+    quantityAvailable?: number | null;
+};
 
 export default function AddToCart({
     variants,
+    madeToOrder,
+    leadTime,
 }: {
-    variants: Array<{ id: string; title: string; availableForSale: boolean }>;
+    variants: VariantOption[];
+    madeToOrder: boolean;
+    leadTime: string | null;
 }) {
     const [variantId, setVariantId] = useState(variants[0]?.id ?? "");
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState<string | null>(null);
+
+    const selectedVariant = useMemo(
+        () => variants.find((v) => v.id === variantId) ?? null,
+        [variants, variantId]
+    );
+
+    const stockLine = useMemo(() => {
+        if (madeToOrder) {
+            return leadTime ? `Made to order • ${leadTime}` : "Made to order";
+        }
+
+        const qa = selectedVariant?.quantityAvailable;
+        if (typeof qa === "number") {
+            return qa > 0 ? `${qa} available` : "Out of stock";
+        }
+
+        return "Availability varies";
+    }, [madeToOrder, leadTime, selectedVariant?.quantityAvailable]);
 
     async function onAdd() {
         setLoading(true);
@@ -19,45 +50,61 @@ export default function AddToCart({
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ variantId, quantity: 1 }),
+                cache: "no-store" as any,
             });
 
-            if (!res.ok) {
-                const text = await res.text();
-                throw new Error(text);
-            }
+            const text = await res.text();
+            if (!res.ok) throw new Error(text);
 
             setStatus("Added to cart");
+            openCartDrawer();
+            window.dispatchEvent(new Event("pb:cart-updated"));
         } catch (e: any) {
             setStatus(e.message || "Failed");
         } finally {
             setLoading(false);
-            window.dispatchEvent(new Event("pb:cart-updated"));
         }
     }
 
+    const canAdd =
+        !!variantId &&
+        !!selectedVariant &&
+        selectedVariant.availableForSale &&
+        (madeToOrder || (selectedVariant.quantityAvailable ?? 1) > 0);
+
     return (
-        <div className="mt-4 flex flex-col gap-3 max-w-sm">
+        <div className="mt-4 flex flex-col gap-3">
+            <div className="text-xs text-black/60">{stockLine}</div>
+
             <select
-                className="border rounded p-2"
+                className="h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm text-black outline-none hover:bg-black/5 focus:ring-2 focus:ring-black/10 disabled:opacity-50"
                 value={variantId}
-                onChange={e => setVariantId(e.target.value)}
+                onChange={(e) => setVariantId(e.target.value)}
+                disabled={loading || variants.length <= 1}
+                aria-label="Select variant"
             >
-                {variants.map(v => (
-                    <option key={v.id} value={v.id} disabled={!v.availableForSale}>
-                        {v.title} {!v.availableForSale ? "(Sold out)" : ""}
-                    </option>
-                ))}
+                {variants.map((v) => {
+                    const soldOut =
+                        !v.availableForSale || (!madeToOrder && (v.quantityAvailable ?? 1) <= 0);
+
+                    return (
+                        <option key={v.id} value={v.id} disabled={soldOut}>
+                            {v.title}
+                            {soldOut ? " (Sold out)" : ""}
+                        </option>
+                    );
+                })}
             </select>
 
             <button
-                className="border rounded p-2"
+                className="h-11 w-full rounded-xl border border-black/10 bg-black px-4 text-sm font-medium text-white hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60"
                 onClick={onAdd}
-                disabled={loading || !variantId}
+                disabled={loading || !canAdd}
             >
                 {loading ? "Adding..." : "Add to cart"}
             </button>
 
-            {status ? <div className="text-sm opacity-80">{status}</div> : null}
+            {status ? <div className="text-sm text-black/70">{status}</div> : null}
         </div>
     );
 }

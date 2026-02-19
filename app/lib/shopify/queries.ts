@@ -35,6 +35,7 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
                         amount
                         currencyCode
                     }
+                    quantityAvailable
                 }
             }
             pdpSections: metafield(namespace: "custom", key: "sections") {
@@ -74,6 +75,7 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
             shippingSummary: metafield(namespace: "custom", key: "shipping_summary") { value }
             supportNote: metafield(namespace: "custom", key: "support_note") { value }
             compatibility: metafield(namespace: "custom", key: "compatibility") { value }
+            madeToOrder: metafield(namespace: "custom", key: "made_to_order") { value }
         }
     }
 `;
@@ -96,35 +98,45 @@ export const CART_CREATE = /* GraphQL */ `
 export const CART_LINES_ADD = /* GraphQL */ `
     mutation CartLinesAdd($cartId: ID!, $lines: [CartLineInput!]!) {
         cartLinesAdd(cartId: $cartId, lines: $lines) {
-        cart {
-            id
-            checkoutUrl
-            totalQuantity
-            cost {
-            totalAmount {
-                amount
-                currencyCode
-            }
-            }
-            lines(first: 50) {
-            nodes {
+            cart {
                 id
-                quantity
-                merchandise {
-                ... on ProductVariant {
-                    id
-                    title
-                    product { title handle }
-                    price { amount currencyCode }
+                checkoutUrl
+                totalQuantity
+                cost {
+                    totalAmount {
+                        amount
+                        currencyCode
+                    }
                 }
+                lines(first: 50) {
+                    nodes {
+                        id
+                        quantity
+                        merchandise {
+                            ... on ProductVariant {
+                                id
+                                title
+                                availableForSale
+                                quantityAvailable
+                                product {
+                                    title
+                                    handle
+                                    madeToOrder: metafield(namespace: "custom", key: "made_to_order") {
+                                        value
+                                    }
+                                }
+                                image { url altText }
+                                product { title handle }
+                                price { amount currencyCode }
+                            }
+                        }
+                    }
                 }
             }
+            userErrors {
+                field
+                message
             }
-        }
-        userErrors {
-            field
-            message
-        }
         }
     }
 `;
@@ -132,33 +144,39 @@ export const CART_LINES_ADD = /* GraphQL */ `
 export const CART_GET = /* GraphQL */ `
     query CartGet($cartId: ID!) {
         cart(id: $cartId) {
-        id
-        checkoutUrl
-        totalQuantity
-        cost {
-            totalAmount {
-            amount
-            currencyCode
+            id
+            checkoutUrl
+            totalQuantity
+            cost {
+                totalAmount {
+                    amount
+                    currencyCode
+                }
             }
-        }
-        lines(first: 50) {
-            nodes {
-                id
-                quantity
-                merchandise {
-                    ... on ProductVariant {
-                        id
-                        title
-                        image {
-                            url
-                            altText
+            lines(first: 50) {
+                nodes {
+                    id
+                    quantity
+                    merchandise {
+                        ... on ProductVariant {
+                            id
+                            title
+                            availableForSale
+                            quantityAvailable
+                            product {
+                                title
+                                handle
+                                madeToOrder: metafield(namespace: "custom", key: "made_to_order") {
+                                    value
+                                }
+                            }
+                            image { url altText }
+                            product { title handle }
+                            price { amount currencyCode }
                         }
-                        product { title handle }
-                        price { amount currencyCode }
                     }
                 }
             }
-        }
         }
     }
 `;
@@ -168,41 +186,45 @@ export const CART_GET = /* GraphQL */ `
 export const CART_LINES_UPDATE = /* GraphQL */ `
     mutation CartLinesUpdate($cartId: ID!, $lines: [CartLineUpdateInput!]!) {
         cartLinesUpdate(cartId: $cartId, lines: $lines) {
-        cart {
-            id
-            checkoutUrl
-            totalQuantity
-            cost {
-            totalAmount {
-                amount
-                currencyCode
-            }
-            }
-            lines(first: 50) {
-            nodes {
+            cart {
                 id
-                quantity
-                merchandise {
-                ... on ProductVariant {
-                    id
-                    title
-                    product {
-                    title
-                    handle
-                    }
-                    price {
-                    amount
-                    currencyCode
+                checkoutUrl
+                totalQuantity
+                cost {
+                    totalAmount {
+                        amount
+                        currencyCode
                     }
                 }
+                lines(first: 50) {
+                    nodes {
+                        id
+                        quantity
+                        merchandise {
+                            ... on ProductVariant {
+                                id
+                                title
+                                availableForSale
+                                quantityAvailable
+                                product {
+                                    title
+                                    handle
+                                    madeToOrder: metafield(namespace: "custom", key: "made_to_order") {
+                                        value
+                                    }
+                                }
+                                image { url altText }
+                                product { title handle }
+                                price { amount currencyCode }
+                            }
+                        }
+                    }
                 }
             }
+            userErrors {
+                field
+                message
             }
-        }
-        userErrors {
-            field
-            message
-        }
         }
     }
 `;
@@ -212,41 +234,45 @@ export const CART_LINES_UPDATE = /* GraphQL */ `
 export const CART_LINES_REMOVE = /* GraphQL */ `
     mutation CartLinesRemove($cartId: ID!, $lineIds: [ID!]!) {
         cartLinesRemove(cartId: $cartId, lineIds: $lineIds) {
-        cart {
-            id
-            checkoutUrl
-            totalQuantity
-            cost {
-            totalAmount {
-                amount
-                currencyCode
-            }
-            }
-            lines(first: 50) {
-            nodes {
+            cart {
                 id
-                quantity
-                merchandise {
-                ... on ProductVariant {
-                    id
-                    title
-                    product {
-                    title
-                    handle
-                    }
-                    price {
-                    amount
-                    currencyCode
+                checkoutUrl
+                totalQuantity
+                cost {
+                    totalAmount {
+                        amount
+                        currencyCode
                     }
                 }
+                lines(first: 50) {
+                    nodes {
+                        id
+                        quantity
+                        merchandise {
+                            ... on ProductVariant {
+                                id
+                                title
+                                availableForSale
+                                quantityAvailable
+                                product {
+                                    title
+                                    handle
+                                    madeToOrder: metafield(namespace: "custom", key: "made_to_order") {
+                                        value
+                                    }
+                                }
+                                image { url altText }
+                                product { title handle }
+                                price { amount currencyCode }
+                            }
+                        }
+                    }
                 }
             }
+            userErrors {
+                field
+                message
             }
-        }
-        userErrors {
-            field
-            message
-        }
         }
     }
 `;
@@ -268,8 +294,14 @@ export const PRODUCTS_LIST = /* GraphQL */ `
                         currencyCode
                     }
                 }
-                cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") {
-                    value
+                cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") { value }
+                shortDescription: metafield(namespace: "custom", key: "short_description") { value }
+                madeToOrder: metafield(namespace: "custom", key: "made_to_order") { value }
+                variants(first: 1) {
+                    nodes {
+                        availableForSale
+                        quantityAvailable
+                    }
                 }
             }
         }
@@ -294,9 +326,8 @@ export const PRODUCT_FEATURED_BY_HANDLE = /* GraphQL */ `
                     currencyCode
                 }
             }
-            cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") {
-                value
-            }
+            cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") { value }
+            shortDescription: metafield(namespace: "custom", key: "short_description") { value }
         }
     }
 `;

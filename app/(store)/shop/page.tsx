@@ -3,34 +3,16 @@ import Image from "next/image";
 import { shopifyFetch } from "@/app/lib/shopify/client";
 import { PRODUCT_FEATURED_BY_HANDLE, PRODUCTS_LIST } from "@/app/lib/shopify/queries";
 import { formatMoney } from "@/app/lib/utils/money";
+import { ShopifyProductCard } from "@/app/lib/shopify/types";
 
 type ProductsListResp = {
     products: {
-        nodes: Array<{
-            id: string;
-            title: string;
-            handle: string;
-            featuredImage: { url: string; altText: string | null } | null;
-            priceRange: {
-                minVariantPrice: { amount: string; currencyCode: string };
-            };
-            cardSubtitle: null | { value: string | null };
-        }>;
+        nodes: Array<ShopifyProductCard>;
     };
 };
 
 type FeaturedProductResp = {
-    product: null | {
-        id: string;
-        title: string;
-        handle: string;
-        description: string;
-        featuredImage: { url: string; altText: string | null } | null;
-        priceRange: {
-            minVariantPrice: { amount: string; currencyCode: string };
-        };
-        cardSubtitle: null | { value: string | null };
-    };
+    product: null | ShopifyProductCard;
 };
 
 export default async function ShopPage() {
@@ -53,6 +35,12 @@ export default async function ShopPage() {
     const productsAll = listRes.products.nodes;
     const products = productsAll.filter((p) => p.handle !== featuredHandle);
 
+    const featuredCopy =
+        featured?.shortDescription?.value ||
+        featured?.cardSubtitle?.value ||
+        featured?.description ||
+        "";
+
     return (
         <div>
             <div className="flex items-end justify-between gap-4">
@@ -70,9 +58,11 @@ export default async function ShopPage() {
                             {/* <div className="text-xs tracking-widest text-black/50">FEATURED</div> */}
                             <h2 className="mt-2 text-3xl font-semibold text-black">{featured.title}</h2>
 
-                            <p className="mt-3 max-w-prose text-black/70 leading-relaxed">
-                                {featured.description}
-                            </p>
+                            {featuredCopy ? (
+                                <p className="mt-3 text-black/70 leading-relaxed whitespace-pre-line">
+                                    {featuredCopy}
+                                </p>
+                            ) : null}
 
                             <div className="mt-4 text-black flex justify-between">
                                 <span className="text-lg font-medium">
@@ -116,6 +106,23 @@ export default async function ShopPage() {
             <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {products.map((p) => {
                     const price = p.priceRange.minVariantPrice;
+                    const subtitle = p.cardSubtitle?.value || p.shortDescription?.value || "";
+
+                    const madeToOrder = p.madeToOrder?.value === "true";
+                    const v0 = p.variants?.nodes?.[0];
+                    const qa = v0?.quantityAvailable;
+
+                    const isSoldOut =
+                        !madeToOrder && (v0?.availableForSale === false || (typeof qa === "number" && qa <= 0));
+
+                    const badgeText = madeToOrder
+                        ? "Made to order"
+                        : isSoldOut
+                            ? "Sold out"
+                            : typeof qa === "number"
+                                ? `${qa} in stock`
+                                : null;
+
                     return (
                         <Link
                             key={p.id}
@@ -123,33 +130,43 @@ export default async function ShopPage() {
                             className="group rounded-2xl border border-black/10 bg-white/70 p-4 hover:bg-white/90 transition shadow-[0_10px_25px_rgba(0,0,0,0.06)]"
                         >
                             <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-black/10 bg-black/5">
+                                {badgeText ? (
+                                    <div className="absolute right-3 top-3 z-10 rounded-full border border-black/10 bg-white/90 px-2.5 py-1 text-xs font-medium text-black/70 backdrop-blur">
+                                        {badgeText}
+                                    </div>
+                                ) : null}
+
                                 {p.featuredImage?.url ? (
                                     <Image
                                         src={p.featuredImage.url}
                                         alt={p.featuredImage.altText ?? p.title}
                                         fill
-                                        className="object-cover group-hover:scale-[1.02] transition"
+                                        className={`object-cover group-hover:scale-[1.02] transition ${isSoldOut ? ' opacity-70' : ''}`}
                                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                                     />
                                 ) : null}
                             </div>
 
-                            <div className="mt-4 flex items-start justify-between gap-3">
-                                <div className="min-w-0">
-                                    <div className="truncate text-base font-medium text-black">{p.title}</div>
-                                    {p.cardSubtitle?.value ? (
-                                        <p className="mt-1 text-sm text-black/60 line-clamp-1">
-                                            {p.cardSubtitle.value}
+                            <div className="flex flex-col">
+                                <div className="mt-3">
+                                    <h3 className="text-sm font-semibold text-black">{p.title}</h3>
+
+                                    {subtitle ? (
+                                        <p className="mt-1 text-sm text-black/60 line-clamp-2">
+                                            {subtitle}
                                         </p>
                                     ) : null}
-                                    <p className="mt-2 text-sm font-medium text-black">
-                                        {formatMoney(price.amount, price.currencyCode)}
-                                    </p>
                                 </div>
 
-                                <span className="shrink-0 rounded-full border border-black/10 bg-black/5 px-3 py-1 text-sm text-black/80 group-hover:text-black">
-                                    View details
-                                </span>
+                                <div className="mt-auto pt-3 flex justify-between">
+                                    <p className="text-sm font-medium text-black">
+                                        {formatMoney(price.amount, price.currencyCode)}
+                                    </p>
+
+                                    <span className="shrink-0 rounded-full border border-black/10 bg-black/5 px-3 py-1 text-sm text-black/80 group-hover:text-black">
+                                        View details
+                                    </span>
+                                </div>
                             </div>
                         </Link>
                     );

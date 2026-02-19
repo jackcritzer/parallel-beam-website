@@ -11,6 +11,8 @@ import Drawerdata from "./Drawerdata";
 import Contactusform from "./Contactus";
 import ThemeToggle from "./ThemeToggle";
 
+import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
+
 type NavItem = { label: string; href: string; match?: "exact" | "startsWith" };
 
 function isActive(pathname: string, item: NavItem) {
@@ -90,7 +92,7 @@ const Navbar = () => {
         backdrop-blur-xl
         border-b border-white/10
         shadow-[0_8px_20px_rgba(0,0,0,0.15)]
-        dark:shadow-[0_8px_20px_rgba(0,0,0,0.3)]
+        dark:shadow-[0_8px_20px_rgba(0,0,0,0.08)]
       "
         >
             <>
@@ -130,7 +132,17 @@ const Navbar = () => {
                                         const isCart = item.href === "/cart";
 
                                         return (
-                                            <Link key={item.href} href={item.href} className={linkClass(active)}>
+                                            <Link
+                                                key={item.href}
+                                                href={item.href}
+                                                className={linkClass(active)}
+                                                onClick={(e) => {
+                                                    if (item.href === "/cart") {
+                                                        e.preventDefault();
+                                                        openCartDrawer();
+                                                    }
+                                                }}
+                                            >
                                                 <span className="inline-flex items-center gap-2 overflow-visible">
                                                     {item.label}
                                                     {isCart && cartQty > 0 ? (

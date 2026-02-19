@@ -13,6 +13,7 @@ export type ShopifyProductVariant = {
     title: string;
     availableForSale: boolean;
     price: ShopifyMoney;
+    quantityAvailable: number;
 };
 
 // Generic Metaobject structures (what Storefront returns)
@@ -32,4 +33,26 @@ export type ShopifyMetaobject = {
 
 export type ShopifyMetafieldWithReferences = null | {
     references: null | { nodes: ShopifyMetaobject[] };
+};
+
+export type ShopifyMetafieldValue = null | { value: string | null };
+
+export type ShopifyProductCard = {
+    id: string;
+    title: string;
+    handle: string;
+    description: string;
+    featuredImage: null | { url: string; altText: string | null };
+    priceRange: {
+        minVariantPrice: { amount: string; currencyCode: string };
+    };
+    cardSubtitle?: ShopifyMetafieldValue;
+    shortDescription?: ShopifyMetafieldValue;
+    madeToOrder?: ShopifyMetafieldValue;
+    variants?: {
+        nodes: Array<{
+            availableForSale: boolean;
+            quantityAvailable?: number | null;
+        }>;
+    }
 };

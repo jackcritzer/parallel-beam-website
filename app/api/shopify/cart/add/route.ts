@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { shopifyFetch } from "@/app/lib/shopify/client";
 import { CART_CREATE, CART_LINES_ADD } from "@/app/lib/shopify/queries";
+import { normalizeCartId } from "@/app/lib/shopify/cartId";
 
 type CartCreateResp = {
     cartCreate: {
@@ -28,7 +29,8 @@ export async function POST(req: Request) {
     }
 
     const cookieStore = await cookies();
-    let cartId = cookieStore.get(CART_COOKIE)?.value;
+    const raw = cookieStore.get(CART_COOKIE)?.value;
+    let cartId = raw ? normalizeCartId(raw) : undefined;
 
     // Create cart if missing
     if (!cartId) {

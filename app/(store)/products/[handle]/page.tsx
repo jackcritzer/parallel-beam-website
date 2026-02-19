@@ -27,6 +27,7 @@ export type ProductQuery = {
         shippingSummary: null | { value: string | null };
         supportNote: null | { value: string | null };
         compatibility: null | { value: string | null };
+        madeToOrder: null | { value: string | null };
     };
 };
 
@@ -91,16 +92,19 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
 
                         <div className="mt-6">
                             <AddToCart
+                                madeToOrder={product.madeToOrder?.value === "true"}
+                                leadTime={product.leadTime?.value ?? null}
                                 variants={product.variants.nodes.map((v) => ({
                                     id: v.id,
                                     title: v.title,
                                     availableForSale: v.availableForSale,
+                                    quantityAvailable: v.quantityAvailable ?? null,
                                 }))}
                             />
                         </div>
 
                         <div className="mt-6 grid gap-2 text-sm text-black/60">
-                            {product.leadTime?.value ? <div>• {product.leadTime.value}</div> : null}
+                            {/* {product.leadTime?.value ? <div>• {product.leadTime.value}</div> : null} */}
                             {product.shippingSummary?.value ? <div>• {product.shippingSummary.value}</div> : null}
                             {product.supportNote?.value ? <div>• {product.supportNote.value}</div> : null}
 

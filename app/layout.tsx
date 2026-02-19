@@ -1,9 +1,11 @@
 import './globals.css';
 import Navbar from './components/ui/Navbar/index';
 import Footer from './components/ui/Footer/index';
+import ScrollToTop from './ScrollToTop';
 import { Sora, Inter } from "next/font/google";
 
 import { Providers } from './providers';
+import CartDrawer from './components/store/CartDrawer';
 
 const sora = Sora({
 	subsets: ["latin"],
@@ -34,12 +36,13 @@ export default function RootLayout({
 	children: React.ReactNode
 }) {
 	return (
-		<html lang="en" className={`${sora.variable} ${inter.variable} h-full`}>
+		<html lang="en" className={`${sora.variable} ${inter.variable} h-full light`}>
 			<Providers>
 				<body className="min-h-full flex flex-col">
 					<header className="fixed inset-x-0 top-0 z-50 h-[var(--header-h)]">
 						<Navbar />
 					</header>
+					<ScrollToTop />
 					<main className="pt-[calc(32px+var(--header-h))] flex-1 px-4 pb-10">
 						<div className="mx-auto max-w-6xl surface p-1 sm:px-12 sm:py-16">
 							{children}
@@ -48,6 +51,7 @@ export default function RootLayout({
 					<footer className="shrink-0">
 						<Footer />
 					</footer>
+					<CartDrawer />
 				</body>
 			</Providers>
 		</html>
