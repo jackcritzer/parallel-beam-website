@@ -4,6 +4,13 @@ import { shopifyFetch } from "@/app/lib/shopify/client";
 import { PRODUCT_FEATURED_BY_HANDLE, PRODUCTS_LIST } from "@/app/lib/shopify/queries";
 import { formatMoney } from "@/app/lib/utils/money";
 import { ShopifyProductCard } from "@/app/lib/shopify/types";
+import type { Metadata } from "next";
+import { basicMetadata } from "@/app/lib/seo";
+
+export const metadata: Metadata = basicMetadata(
+    "Shop",
+    "CNC fixtures, engineered tools, and precision-crafted shop projects."
+);
 
 type ProductsListResp = {
     products: {

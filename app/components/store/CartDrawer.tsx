@@ -173,7 +173,7 @@ export default function CartDrawer() {
                 ].join(" ")}
                 aria-hidden={!open}
             >
-                <div className="h-full border-l border-black/10 bg-white/95 shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
+                <div className="h-full border-l border-black/10 bg-[#fffffffa] shadow-[0_20px_60px_rgba(0,0,0,0.25)]">
                     {/* Header */}
                     <div className="flex items-center justify-between border-b border-black/10 px-5 py-4">
                         <div className="text-base font-semibold text-black">Cart</div>

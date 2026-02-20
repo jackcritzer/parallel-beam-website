@@ -8,8 +8,6 @@ import Image from "next/image";
 import { Bars3Icon } from "@heroicons/react/24/outline";
 import Drawer from "./Drawer";
 import Drawerdata from "./Drawerdata";
-import Contactusform from "./Contactus";
-import ThemeToggle from "./ThemeToggle";
 
 import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
 
@@ -21,32 +19,28 @@ function isActive(pathname: string, item: NavItem) {
 }
 
 function linkClass(active: boolean) {
-    // match your styling conventions while adding an "active" state
     return [
-        "px-3 py-4 rounded-md text-lg font-medium transition",
-        active ? "text-black" : "text-black/80 hover:text-black",
+        "px-3 py-2 rounded-full text-m font-medium transition",
+        active ? "text-black" : "text-black/70 hover:text-black hover:bg-black/5",
     ].join(" ");
 }
 
-const Navbar = () => {
+function dividerClass() {
+    // Visible on light header
+    return "mx-3 h-6 w-px bg-black/10";
+}
+
+export default function Navbar() {
     const pathname = usePathname();
     const [isOpen, setIsOpen] = useState(false);
 
-    // Marketing pages: these should be real routes so they work everywhere
+    // Primary = store-first
     const primaryLinks: NavItem[] = useMemo(
         () => [
-            { label: "About Us", href: "/about", match: "exact" },
-            { label: "Services", href: "/services", match: "exact" },
-            { label: "FAQ", href: "/faq", match: "exact" },
-        ],
-        []
-    );
-
-    // Store links
-    const storeLinks: NavItem[] = useMemo(
-        () => [
             { label: "Shop", href: "/shop", match: "startsWith" },
-            { label: "Cart", href: "/cart", match: "exact" },
+            { label: "Support", href: "/support", match: "exact" },
+            { label: "About", href: "/about", match: "exact" },
+            { label: "FAQ", href: "/faq", match: "exact" },
         ],
         []
     );
@@ -90,89 +84,93 @@ const Navbar = () => {
         h-[var(--header-h)]
         bg-[#ffffffc9]
         backdrop-blur-xl
-        border-b border-white/10
-        shadow-[0_8px_20px_rgba(0,0,0,0.15)]
-        dark:shadow-[0_8px_20px_rgba(0,0,0,0.08)]
+        border-b border-black/10
+        shadow-[0_8px_20px_rgba(0,0,0,0.12)]
       "
         >
             <>
-                <div className="mx-auto max-w-7xl p-3 md:p-4 lg:px-8">
-                    <div className="relative flex h-12 sm:h-20 items-center">
-                        <div className="flex flex-1 items-center sm:justify-between">
-                            {/* LOGO */}
-                            <div className="font-sora flex flex-shrink-0 items-center border-right pr-[70px]">
-                                <Link href="/" className="text-2xl sm:text-4xl font-semibold text-black">
-                                    <Image
-                                        src="/images/brand/LogoWithTextBlackMedium.svg"
-                                        alt="Parallel Beam"
-                                        width={250}
-                                        height={60}
-                                        priority
-                                    />
-                                </Link>
-                            </div>
+                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-full">
+                    <div className="flex h-full items-center justify-between gap-4">
+                        {/* LOGO */}
+                        <div className="flex shrink-0 items-center">
+                            <Link href="/" aria-label="Parallel Beam Home" className="flex items-center">
+                                <Image
+                                    src="/images/brand/LogoWithTextBlackMedium.svg"
+                                    alt="Parallel Beam"
+                                    width={300}
+                                    height={100}
+                                    priority
+                                    className="h-12 w-auto sm:h-12"
+                                />
+                            </Link>
+                        </div>
 
-                            {/* DESKTOP LINKS */}
-                            <div className="font-sora hidden lg:flex items-center border-right px-0 flex-1 justify-center">
-                                <div className="flex items-center justify-end space-x-2">
-                                    {primaryLinks.map((item) => {
-                                        const active = isActive(pathname, item);
-                                        return (
-                                            <Link key={item.href} href={item.href} className={linkClass(active)}>
+                        {/* DESKTOP LINKS */}
+                        <div className="hidden lg:flex items-center justify-center flex-1">
+                            <div className="flex items-center">
+                                {primaryLinks.map((item, idx) => {
+                                    const active = isActive(pathname, item);
+                                    return (
+                                        <React.Fragment key={item.href}>
+                                            <Link href={item.href} className={linkClass(active)}>
                                                 {item.label}
                                             </Link>
-                                        );
-                                    })}
+                                            {idx === 0 ? <div className={dividerClass()} /> : null}
+                                        </React.Fragment>
+                                    );
+                                })}
 
-                                    {/* Store links */}
-                                    <div className="mx-3 h-6 w-px bg-white/10" />
+                                {/* Support sublinks (small, precise) */}
+                                <div className={dividerClass()} />
 
-                                    {storeLinks.map((item) => {
-                                        const active = isActive(pathname, item);
-                                        const isCart = item.href === "/cart";
-
-                                        return (
-                                            <Link
-                                                key={item.href}
-                                                href={item.href}
-                                                className={linkClass(active)}
-                                                onClick={(e) => {
-                                                    if (item.href === "/cart") {
-                                                        e.preventDefault();
-                                                        openCartDrawer();
-                                                    }
-                                                }}
-                                            >
-                                                <span className="inline-flex items-center gap-2 overflow-visible">
-                                                    {item.label}
-                                                    {isCart && cartQty > 0 ? (
-                                                        <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-white/15 px-2 py-0.5 text-xs text-black border border-1 border-black">
-                                                            {cartQty}
-                                                        </span>
-                                                    ) : null}
-                                                </span>
-                                            </Link>
-                                        );
-                                    })}
+                                <div className="flex items-center gap-2">
+                                    <Link
+                                        href="/shipping"
+                                        className="px-2 py-2 text-m text-black/60 hover:text-black hover:bg-black/5 rounded-full transition"
+                                    >
+                                        Shipping
+                                    </Link>
+                                    <Link
+                                        href="/returns"
+                                        className="px-2 py-2 text-m text-black/60 hover:text-black hover:bg-black/5 rounded-full transition"
+                                    >
+                                        Returns
+                                    </Link>
                                 </div>
                             </div>
+                        </div>
 
-                            {/* RIGHT SIDE CTA */}
-                            <div className="hidden lg:flex items-center gap-3">
-                                {/* Keep your existing contact component */}
-                                <Contactusform />
-                            </div>
+                        {/* RIGHT SIDE: Cart button */}
+                        <div className="hidden lg:flex items-center gap-2">
+                            <button
+                                type="button"
+                                onClick={() => openCartDrawer()}
+                                className="relative inline-flex items-center rounded-full border border-black/10 bg-white/70 px-4 py-2 text-m font-medium text-black hover:bg-white transition"
+                                aria-label="Open cart"
+                            >
+                                Cart
+                                {cartQty > 0 ? (
+                                    <span className="ml-2 inline-flex min-w-5 items-center justify-center rounded-full border border-black/15 bg-black/5 px-2 py-0.5 text-xs text-black">
+                                        {cartQty}
+                                    </span>
+                                ) : null}
+                            </button>
 
-                            {/* <ThemeToggle /> */}
+                            <Link
+                                href="/#contact-section"
+                                className="inline-flex items-center rounded-full border border-black/10 bg-black px-4 py-2 text-m font-medium text-white hover:bg-black/90 transition"
+                            >
+                                Contact
+                            </Link>
                         </div>
 
                         {/* MOBILE: menu icon */}
-                        <div className="block lg:hidden">
+                        <div className="lg:hidden">
                             <button
                                 type="button"
                                 onClick={() => setIsOpen(true)}
                                 aria-label="Open menu"
-                                className="rounded-md p-2 text-white/90 hover:text-white"
+                                className="rounded-md p-2 text-black/80 hover:text-black hover:bg-black/5"
                             >
                                 <Bars3Icon className="h-6 w-6" aria-hidden="true" />
                             </button>
@@ -180,7 +178,6 @@ const Navbar = () => {
 
                         {/* MOBILE: drawer */}
                         <Drawer isOpen={isOpen} setIsOpen={setIsOpen}>
-                            {/* Update your Drawerdata to include Shop + Cart + real routes */}
                             <Drawerdata />
                         </Drawer>
                     </div>
@@ -188,6 +185,4 @@ const Navbar = () => {
             </>
         </Disclosure>
     );
-};
-
-export default Navbar;
+}

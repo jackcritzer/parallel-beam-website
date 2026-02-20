@@ -18,17 +18,21 @@ export default function Drawerdata() {
 
     const navigation: NavItem[] = useMemo(
         () => [
-            { name: "About Us", href: `${homePrefix}#aboutus-section` },
-            { name: "Services", href: `${homePrefix}#services-section` },
-            { name: "FAQ", href: `${homePrefix}#faq-section` },
-            { name: "Blog", href: `${homePrefix}#blog-section` },
-            { name: "Testimonial", href: `${homePrefix}#testimonial-section` },
+            // Marketing routes (prefer real routes if you have them)
+            { name: "About Us", href: "/about" },
+            { name: "Services", href: "/services" },
+            { name: "FAQ", href: "/faq" },
 
-            // Store links (real routes)
+            // Store routes
             { name: "Shop", href: "/shop" },
             { name: "Cart", href: "/cart" },
+
+            // Support routes
+            { name: "Shipping", href: "/shipping" },
+            { name: "Returns", href: "/returns" },
+            { name: "Support", href: "/support" },
         ],
-        [homePrefix]
+        []
     );
 
     return (
@@ -51,10 +55,6 @@ export default function Drawerdata() {
 
                         <div className="mt-4" />
 
-                        {/* Contact: simplest is just route to a section or page.
-                            If you have a /contact page, use "/contact".
-                            If Contact is a modal in your Contactusform component,
-                            keep this as a normal link for now. */}
                         <Link
                             href={`${homePrefix}#contact-section`}
                             className="block text-center bg-white/10 hover:bg-white/15 text-white border border-white/15 font-medium py-2 px-4 rounded transition"

@@ -15,6 +15,25 @@ import type {
 
 import Link from "next/link";
 
+import type { Metadata } from "next";
+import { title as titleWithSite } from "@/app/lib/seo";
+
+async function getProduct(handle: string) {
+    return shopifyFetch<ProductQuery>({
+        query: PRODUCT_BY_HANDLE,
+        variables: { handle },
+        cache: "no-store",
+    });
+}
+
+export async function generateMetadata(
+    props: { params: Promise<{ handle: string }> }
+) {
+    const { handle } = await props.params;
+    const data = await getProduct(handle);
+    return { title: titleWithSite(data.product?.title ?? "Product") };
+}
+
 export type ProductQuery = {
     product: null | {
         title: string;
@@ -34,17 +53,16 @@ export type ProductQuery = {
 export default async function ProductPage(props: { params: Promise<{ handle: string }> }) {
     const { handle } = await props.params;
 
-    const data = await shopifyFetch<ProductQuery>({
-        query: PRODUCT_BY_HANDLE,
-        variables: { handle },
-        cache: "no-store",
-    });
+    const data = await getProduct(handle);
 
     if (!data.product) {
         return <div className="p-6">Product not found.</div>;
     }
 
     const product = data.product;
+
+    //productName = product.title;
+
     const firstVariant = product.variants.nodes[0];
     const images = product.images.nodes;
 

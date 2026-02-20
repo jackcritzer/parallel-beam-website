@@ -3,7 +3,6 @@ import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 import { shopifyFetch } from "@/app/lib/shopify/client";
 import { CART_GET } from "@/app/lib/shopify/queries";
-import { normalizeCartId } from "@/app/lib/shopify/cartId";
 
 type CartGetResp = { cart: any };
 
@@ -11,11 +10,10 @@ const CART_COOKIE = "pb_cart_id";
 
 export async function GET() {
     const cookieStore = await cookies();
-    const raw = cookieStore.get(CART_COOKIE)?.value;
-    const cartId = raw ? normalizeCartId(raw) : undefined;
+    const cartId = cookieStore.get(CART_COOKIE)?.value;
 
     if (!cartId) {
-        return NextResponse.json({ cart: null });
+        return NextResponse.json({ cart: null, hasCartCookie: false });
     }
 
     const data = await shopifyFetch<CartGetResp>({
@@ -24,5 +22,10 @@ export async function GET() {
         cache: "no-store",
     });
 
-    return NextResponse.json({ cart: data.cart });
+    // If Shopify returns null cart (expired), treat it as no cart
+    if (!data.cart) {
+        return NextResponse.json({ cart: null, hasCartCookie: false });
+    }
+
+    return NextResponse.json({ cart: data.cart, hasCartCookie: true });
 }

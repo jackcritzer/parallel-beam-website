@@ -148,10 +148,8 @@ export const CART_GET = /* GraphQL */ `
             checkoutUrl
             totalQuantity
             cost {
-                totalAmount {
-                    amount
-                    currencyCode
-                }
+                subtotalAmount { amount currencyCode }
+                totalAmount { amount currencyCode }
             }
             lines(first: 50) {
                 nodes {
@@ -328,6 +326,9 @@ export const PRODUCT_FEATURED_BY_HANDLE = /* GraphQL */ `
             }
             cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") { value }
             shortDescription: metafield(namespace: "custom", key: "short_description") { value }
+            leadTime: metafield(namespace: "custom", key: "lead_time") { value }
+            shippingSummary: metafield(namespace: "custom", key: "shipping_summary") { value }
+            supportNote: metafield(namespace: "custom", key: "support_note") { value }
         }
     }
 `;
