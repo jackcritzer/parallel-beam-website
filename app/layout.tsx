@@ -1,4 +1,6 @@
 import './globals.css';
+import { Analytics } from "@vercel/analytics/next"
+
 import Navbar from './components/ui/Navbar/index';
 import Footer from './components/ui/Footer/index';
 import ScrollToTop from './ScrollToTop';
@@ -46,6 +48,7 @@ export default function RootLayout({
 					<main className="pt-[calc(32px+var(--header-h))] flex-1 px-4 pb-10">
 						<div className="mx-auto max-w-6xl surface p-1 sm:px-12 sm:py-16">
 							{children}
+							<Analytics />
 						</div>
 					</main>
 					<footer className="shrink-0">
