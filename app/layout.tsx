@@ -1,5 +1,6 @@
 import './globals.css';
 import { Analytics } from "@vercel/analytics/next"
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 import Navbar from './components/ui/Navbar/index';
 import Footer from './components/ui/Footer/index';
@@ -49,6 +50,7 @@ export default function RootLayout({
 						<div className="mx-auto max-w-6xl surface p-1 sm:px-12 sm:py-16">
 							{children}
 							<Analytics />
+							<SpeedInsights />
 						</div>
 					</main>
 					<footer className="shrink-0">
