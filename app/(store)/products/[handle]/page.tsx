@@ -74,7 +74,7 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
     return (
         <Container>
             {/* Top: Gallery + Purchase */}
-            <div className="grid gap-10 lg:grid-cols-2 lg:items-start">
+            <div className="grid gap-10 lg:grid-cols-2 lg:items-start w-full">
                 <div>
                     <ProductImageCarousel images={images} productTitle={product.title} />
                 </div>
@@ -128,7 +128,7 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
 
                             <div>
                                 • Questions?{" "}
-                                <Link href="/#contact-section" className="text-black underline underline-offset-4">
+                                <Link href="contact" className="text-black underline underline-offset-4">
                                     Contact us
                                 </Link>
                             </div>

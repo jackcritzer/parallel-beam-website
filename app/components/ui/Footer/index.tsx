@@ -1,123 +1,91 @@
-import Image from "next/image";
+// app/components/ui/Footer/index.tsx
 import Link from "next/link";
 
-// MIDDLE LINKS DATA
-interface ProductType {
-    id: number;
-    section: string;
-    links: Array<{ label: string; href: string }>;
-}
-
-const footerSections: ProductType[] = [
-    {
-        id: 1,
-        section: "Menu",
-        links: [
-            { label: "Home", href: "/" },
-            { label: "Shop", href: "/shop" },
-            { label: "Cart", href: "/cart" },
-            { label: "Contact", href: "/#contact-section" },
-        ],
-    },
-    {
-        id: 2,
-        section: "Support",
-        links: [
-            { label: "Shipping", href: "/shipping" },
-            { label: "Returns", href: "/returns" },
-            { label: "Support", href: "/support" },
-        ],
-    },
-    {
-        id: 3,
-        section: "Company",
-        links: [
-            { label: "About Us", href: "/about" },
-            { label: "Services", href: "/services" },
-            { label: "FAQ", href: "/faq" },
-        ],
-    },
-];
-
-const Footer = () => {
+export default function Footer() {
     return (
-        <div className="bg-black" id="footer">
-            <div className="mx-auto max-w-2xl pt-4 pb-16 px-4 sm:px-6 lg:max-w-7xl lg:px-8">
-                <div className="mt-24 grid grid-cols-1 gap-y-10 gap-x-16 sm:grid-cols-2 lg:grid-cols-12 xl:gap-x-8">
-                    {/* COLUMN-1 */}
-                    <div className="col-span-4">
-                        <h3 className="text-white text-4xl font-semibold leading-9 mb-4 lg:mb-20">
-                            Parallel Beam LLC.
-                        </h3>
+        <footer className="mt-10 border-t border-black/10 bg-[#f3f4f5]">
+            <div className="mx-auto max-w-6xl px-4 py-10">
+                <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-12">
+                    {/* Brand */}
+                    <div className="lg:col-span-5">
+                        <div className="text-lg font-semibold text-black">Parallel Beam</div>
+                        <p className="mt-2 text-sm text-black/70 max-w-md">
+                            CNC fixtures, engineered tools, and small-batch shop projects. Built for real use with clear lead times.
+                        </p>
 
-                        <div className="flex gap-4">
-                            <div className="footer-icons">
-                                <Link href="https://facebook.com" aria-label="Facebook">
-                                    <Image src={"/images/footer/vec.svg"} alt="facebook" width={15} height={20} />
-                                </Link>
-                            </div>
-                            <div className="footer-icons">
-                                <Link href="https://twitter.com" aria-label="Twitter">
-                                    <Image src={"/images/footer/twitter.svg"} alt="twitter" width={20} height={20} />
-                                </Link>
-                            </div>
-                            <div className="footer-icons">
-                                <Link href="https://instagram.com" aria-label="Instagram">
-                                    <Image src={"/images/footer/instagram.svg"} alt="instagram" width={20} height={20} />
-                                </Link>
-                            </div>
+                        <div className="mt-4 text-sm text-black/60">
+                            © {new Date().getFullYear()} Parallel Beam LLC
                         </div>
                     </div>
 
-                    {/* LINK COLUMNS */}
-                    {footerSections.map((section) => (
-                        <div key={section.id} className="group relative col-span-2">
-                            <p className="text-white text-xl font-extrabold mb-9">{section.section}</p>
-                            <ul>
-                                {section.links.map((item) => (
-                                    <li key={item.href} className="mb-5">
-                                        <Link
-                                            href={item.href}
-                                            className="text-white text-lg font-normal mb-6 space-links hover:text-white/80 transition"
-                                        >
-                                            {item.label}
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        </div>
-                    ))}
-                </div>
-            </div>
+                    {/* Store */}
+                    <div className="lg:col-span-3">
+                        <div className="text-sm font-semibold text-black">Store</div>
+                        <ul className="mt-3 space-y-2 text-sm">
+                            <li>
+                                <Link className="text-black/70 hover:text-black" href="/shop">
+                                    Shop
+                                </Link>
+                            </li>
+                            <li>
+                                <Link className="text-black/70 hover:text-black" href="/cart">
+                                    Cart
+                                </Link>
+                            </li>
+                        </ul>
+                    </div>
 
-            {/* All Rights Reserved */}
-            <div className="mx-auto max-w-2xl lg:max-w-7xl">
-                <div className="pt-5 pb-5 px-4 sm:px-6 lg:px-4 border-solid border-t border-footer">
-                    <div className="mt-4 grid grid-cols-1 gap-y-10 gap-x-16 sm:grid-cols-2 xl:gap-x-8">
-                        <div>
-                            <h3 className="text-center md:text-start text-offwhite text-lg">
-                                Copyright 2026
-                            </h3>
-                        </div>
+                    {/* Help */}
+                    <div className="lg:col-span-4">
+                        <div className="text-sm font-semibold text-black">Help</div>
+                        <ul className="mt-3 space-y-2 text-sm">
+                            <li>
+                                <Link className="text-black/70 hover:text-black" href="/shipping">
+                                    Shipping
+                                </Link>
+                            </li>
+                            <li>
+                                <Link className="text-black/70 hover:text-black" href="/returns">
+                                    Returns
+                                </Link>
+                            </li>
+                            <li>
+                                <Link className="text-black/70 hover:text-black" href="/support">
+                                    Support
+                                </Link>
+                            </li>
+                            <li>
+                                <Link className="text-black/70 hover:text-black" href="/contact">
+                                    Contact
+                                </Link>
+                            </li>
+                        </ul>
 
-                        <div className="flex justify-center md:justify-end">
-                            {/* If you don't have these pages yet, you can leave them as "#" or hide them. */}
-                            <Link href="/privacy">
-                                <h3 className="text-offwhite pr-6 hover:text-white/80 transition">
-                                    Privacy Policy
-                                </h3>
-                            </Link>
-                            <Link href="/terms">
-                                <h3 className="text-offwhite pl-6 border-solid border-l border-footer hover:text-white/80 transition">
-                                    Terms &amp; Conditions
-                                </h3>
-                            </Link>
+                        <div className="mt-5 text-xs text-black/50">
+                            Secure checkout powered by Shopify.
                         </div>
                     </div>
                 </div>
+
+                {/* Bottom row */}
+                <div className="mt-10 flex flex-col gap-3 border-t border-black/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="text-xs text-black/50">
+                        Built and supported in-house.
+                    </div>
+
+                    <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
+                        <Link className="text-black/60 hover:text-black" href="/shipping">
+                            Shipping
+                        </Link>
+                        <Link className="text-black/60 hover:text-black" href="/returns">
+                            Returns
+                        </Link>
+                        <Link className="text-black/60 hover:text-black" href="/support">
+                            Support
+                        </Link>
+                    </div>
+                </div>
             </div>
-        </div>
+        </footer>
     );
-};
-
-export default Footer;
+}

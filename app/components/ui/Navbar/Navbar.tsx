@@ -157,7 +157,7 @@ export default function Navbar() {
                             </button>
 
                             <Link
-                                href="/#contact-section"
+                                href="/contact"
                                 className="inline-flex items-center rounded-full border border-black/10 bg-black px-4 py-2 text-m font-medium text-white hover:bg-black/90 transition"
                             >
                                 Contact

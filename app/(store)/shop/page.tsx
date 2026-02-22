@@ -4,6 +4,7 @@ import { shopifyFetch } from "@/app/lib/shopify/client";
 import { PRODUCT_FEATURED_BY_HANDLE, PRODUCTS_LIST } from "@/app/lib/shopify/queries";
 import { formatMoney } from "@/app/lib/utils/money";
 import { ShopifyProductCard } from "@/app/lib/shopify/types";
+import Container from "@/app/components/ui/Container";
 import type { Metadata } from "next";
 import { basicMetadata } from "@/app/lib/seo";
 
@@ -49,8 +50,8 @@ export default async function ShopPage() {
         "";
 
     return (
-        <div>
-            <div className="flex items-end justify-between gap-4">
+        <Container>
+            <div className="flex w-full gap-4">
                 <div>
                     <h1 className="text-3xl font-semibold text-black">Shop</h1>
                     <p className="mt-2 text-black/70">CNC fixtures, engineered tools, and precision-crafted shop projects.</p>
@@ -105,7 +106,7 @@ export default async function ShopPage() {
                 </div>
             ) : null}
 
-            <h2 className="mt-14 text-sm font-semibold tracking-tight text-black/70">
+            <h2 className="mt-14 text-sm font-semibold tracking-tight text-black/70 w-full">
                 All Products
             </h2>
 
@@ -179,6 +180,6 @@ export default async function ShopPage() {
                     );
                 })}
             </div>
-        </div>
+        </Container>
     );
 }

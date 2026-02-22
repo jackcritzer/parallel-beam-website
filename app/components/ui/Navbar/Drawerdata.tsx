@@ -56,7 +56,7 @@ export default function Drawerdata() {
                         <div className="mt-4" />
 
                         <Link
-                            href={`${homePrefix}#contact-section`}
+                            href={`${homePrefix}contact`}
                             className="block text-center bg-white/10 hover:bg-white/15 text-white border border-white/15 font-medium py-2 px-4 rounded transition"
                         >
                             Contact Us

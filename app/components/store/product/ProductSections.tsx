@@ -100,7 +100,7 @@ export function ProductSections({ sections }: { sections: PdpSection[] }) {
     if (!sections.length) return null;
 
     return (
-        <>
+        <div className="w-full">
             {sections.map((s) => {
                 if (s.variant === "bullets" && s.bullets?.length) {
                     return (
@@ -129,6 +129,6 @@ export function ProductSections({ sections }: { sections: PdpSection[] }) {
                     </SurfaceCard>
                 );
             })}
-        </>
+        </div>
     );
 }
