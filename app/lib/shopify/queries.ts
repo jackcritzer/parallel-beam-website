@@ -26,6 +26,10 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
                     altText
                 }
             }
+            options {
+                name
+                values
+            }
             variants(first: 50) {
                 nodes {
                     id
@@ -36,6 +40,7 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
                         currencyCode
                     }
                     quantityAvailable
+                    selectedOptions { name value }
                 }
             }
             pdpSections: metafield(namespace: "custom", key: "sections") {
@@ -76,6 +81,7 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
             supportNote: metafield(namespace: "custom", key: "support_note") { value }
             compatibility: metafield(namespace: "custom", key: "compatibility") { value }
             madeToOrder: metafield(namespace: "custom", key: "made_to_order") { value }
+            seo { title description }
         }
     }
 `;

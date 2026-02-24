@@ -7,6 +7,8 @@ import ProductImageCarousel from "@/app/components/store/ProductImageCarousel";
 import { formatMoney } from "@/app/lib/utils/money";
 import { normalizePdpSections } from "@/lib/shopify/pdp";
 import { ProductSections } from "@/app/components/store/product/ProductSections";
+import PurchaseBox from "./ui/PurchaseBox";
+import PurchasePanel from "./ui/PurchasePanel";
 import type {
     ShopifyImage,
     ShopifyProductVariant,
@@ -31,7 +33,13 @@ export async function generateMetadata(
 ) {
     const { handle } = await props.params;
     const data = await getProduct(handle);
-    return { title: titleWithSite(data.product?.title ?? "Product") };
+    return {
+        title: titleWithSite(data.product?.title ?? "Product"),
+        description:
+            data.product?.seo?.description ??
+            data.product?.shortDescription?.value ??
+            "Shop premium CNC router accessories from Parallel Beam.",
+    };
 }
 
 export type ProductQuery = {
@@ -39,6 +47,7 @@ export type ProductQuery = {
         title: string;
         description: string;
         images: { nodes: ShopifyImage[] };
+        options: Array<{ name: string; values: string[] }>;
         variants: { nodes: ShopifyProductVariant[] };
         pdpSections: ShopifyMetafieldWithReferences;
         shortDescription: null | { value: string | null };
@@ -47,6 +56,10 @@ export type ProductQuery = {
         supportNote: null | { value: string | null };
         compatibility: null | { value: string | null };
         madeToOrder: null | { value: string | null };
+        seo: null | {
+            title: string | null;
+            description: string | null;
+        }
     };
 };
 
@@ -84,12 +97,12 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                     <div className="rounded-3xl border border-black/10 bg-white/70 p-6 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
                         <h1 className="text-3xl font-semibold text-black">{product.title}</h1>
 
-                        <div className="mt-3 text-lg font-medium text-black">
+                        {/* <div className="mt-3 text-lg font-medium text-black">
                             {formatMoney(firstVariant.price.amount, firstVariant.price.currencyCode)}
-                        </div>
+                        </div> */}
 
                         {product.shortDescription?.value ? (
-                            <div className="mt-3 text-black/70 leading-relaxed whitespace-pre-line">
+                            <div className="mt-3 text-black/70 leading-relaxed whitespace-pre-line max-w-prose text-sm">
                                 {product.shortDescription.value}
                             </div>
                         ) : null}
@@ -107,17 +120,14 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                             </div>
                         ) : null}
 
+                        <div className="mt-5 h-px w-full bg-black/10" />
 
                         <div className="mt-6">
-                            <AddToCart
+                            <PurchasePanel
                                 madeToOrder={product.madeToOrder?.value === "true"}
                                 leadTime={product.leadTime?.value ?? null}
-                                variants={product.variants.nodes.map((v) => ({
-                                    id: v.id,
-                                    title: v.title,
-                                    availableForSale: v.availableForSale,
-                                    quantityAvailable: v.quantityAvailable ?? null,
-                                }))}
+                                options={product.options}
+                                variants={product.variants.nodes}
                             />
                         </div>
 

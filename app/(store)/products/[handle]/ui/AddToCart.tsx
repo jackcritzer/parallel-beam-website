@@ -2,21 +2,17 @@
 
 import { useMemo, useState } from "react";
 
+import { formatMoney } from "@/app/lib/utils/money";
 import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
+import { ShopifyProductVariant } from "@/app/lib/shopify/types";
 
-type VariantOption = {
-    id: string;
-    title: string;
-    availableForSale: boolean;
-    quantityAvailable?: number | null;
-};
 
 export default function AddToCart({
     variants,
     madeToOrder,
     leadTime,
 }: {
-    variants: VariantOption[];
+    variants: ShopifyProductVariant[];
     madeToOrder: boolean;
     leadTime: string | null;
 }) {
@@ -75,6 +71,12 @@ export default function AddToCart({
     return (
         <div className="mt-4 flex flex-col gap-3">
             <div className="text-xs text-black/60">{stockLine}</div>
+
+            {
+                selectedVariant && <div className="text-lg font-medium">
+                    {formatMoney(selectedVariant.price.amount, selectedVariant.price.currencyCode)}
+                </div>
+            }
 
             <select
                 className="h-11 w-full rounded-xl border border-black/10 bg-white px-3 text-sm text-black outline-none hover:bg-black/5 focus:ring-2 focus:ring-black/10 disabled:opacity-50"
