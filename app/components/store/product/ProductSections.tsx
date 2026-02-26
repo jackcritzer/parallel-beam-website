@@ -81,7 +81,7 @@ function SpecTable({ rows }: { rows: SpecRow[] }) {
 
                     <div className="mt-2 divide-y divide-black/5 rounded-xl border border-black/5 bg-white/60">
                         {groupRows.map((r) => (
-                            <div key={`${r.label}-${r.value}`} className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-2 px-4 py-3">
+                            <div key={`${group}-${r.label}-${r.value}`} className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-2 px-4 py-3">
                                 <div className="text-sm opacity-70">{r.label}</div>
                                 <div className="text-sm">
                                     <div className="opacity-90">{r.value}</div>

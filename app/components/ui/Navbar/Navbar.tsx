@@ -95,12 +95,12 @@ export default function Navbar() {
                         <div className="flex shrink-0 items-center">
                             <Link href="/" aria-label="Parallel Beam Home" className="flex items-center">
                                 <Image
-                                    src="/images/brand/LogoWithTextBlackMedium.svg"
+                                    src="/images/brand/LogoWithTextBlack.svg"
                                     alt="Parallel Beam"
                                     width={300}
                                     height={100}
                                     priority
-                                    className="h-12 w-auto sm:h-12"
+                                    className="h-12 w-auto sm:h-[3.5rem]"
                                 />
                             </Link>
                         </div>

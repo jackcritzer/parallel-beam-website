@@ -18,8 +18,17 @@ export default function ContactForm() {
     const [orderNumber, setOrderNumber] = useState("");
     const [message, setMessage] = useState("");
 
+    // Compatibility helpers (only shown for Compatibility topic)
+    const [spindleSize, setSpindleSize] = useState("");
+    const [hoseSize, setHoseSize] = useState("");
+
     // Honeypot field (basic spam reduction)
     const [company, setCompany] = useState("");
+
+    // For success message, store the last submitted email before clearing fields
+    const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
+
+    const showCompatibilityFields = topic === "Compatibility";
 
     const canSubmit = useMemo(() => {
         if (state === "submitting") return false;
@@ -37,6 +46,9 @@ export default function ContactForm() {
 
         setState("submitting");
         try {
+            // Capture email for success display before clearing
+            setSubmittedEmail(email.trim());
+
             const res = await fetch("/api/contact", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -47,6 +59,9 @@ export default function ContactForm() {
                     orderNumber,
                     message,
                     company, // honeypot
+                    // Optional fields (only meaningful for Compatibility)
+                    spindleSize: showCompatibilityFields ? spindleSize : "",
+                    hoseSize: showCompatibilityFields ? hoseSize : "",
                 }),
             });
 
@@ -63,6 +78,8 @@ export default function ContactForm() {
             setOrderNumber("");
             setMessage("");
             setCompany("");
+            setSpindleSize("");
+            setHoseSize("");
         } catch (err: any) {
             setState("error");
             setError(err?.message || "Something went wrong.");
@@ -125,7 +142,7 @@ export default function ContactForm() {
                             <option>General</option>
                             <option>Product question</option>
                             <option>Compatibility</option>
-                            <option>Lead time</option>
+                            <option>Shipping timeline</option>
                             <option>Order help</option>
                             <option>Returns</option>
                         </select>
@@ -143,13 +160,43 @@ export default function ContactForm() {
                     </label>
                 </div>
 
+                {showCompatibilityFields ? (
+                    <div className="grid gap-4 sm:grid-cols-2">
+                        <label className="text-sm text-black/70">
+                            Spindle size (if known)
+                            <input
+                                value={spindleSize}
+                                onChange={(e) => setSpindleSize(e.target.value)}
+                                className="mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-black outline-none focus:ring-2 focus:ring-black/10"
+                                placeholder='Example: 65mm, 80mm, "unknown"'
+                                autoComplete="off"
+                            />
+                        </label>
+
+                        <label className="text-sm text-black/70">
+                            Vac hose size (if known)
+                            <input
+                                value={hoseSize}
+                                onChange={(e) => setHoseSize(e.target.value)}
+                                className="mt-1 w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-black outline-none focus:ring-2 focus:ring-black/10"
+                                placeholder='Example: 2.5", 4", "unknown"'
+                                autoComplete="off"
+                            />
+                        </label>
+                    </div>
+                ) : null}
+
                 <label className="text-sm text-black/70">
                     Message
                     <textarea
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
                         className="mt-1 min-h-[140px] w-full rounded-xl border border-black/10 bg-white px-3 py-2 text-sm text-black outline-none focus:ring-2 focus:ring-black/10"
-                        placeholder="Tell us what you're trying to do, what machine/material you’re using, and what product you’re looking at."
+                        placeholder={
+                            showCompatibilityFields
+                                ? "Tell us what machine/material you’re using, approximate thickness, and what you’re trying to do."
+                                : "Tell us what you're trying to do and what product you're looking at."
+                        }
                         required
                     />
                 </label>
@@ -165,7 +212,8 @@ export default function ContactForm() {
 
                     {state === "success" ? (
                         <div className="text-sm text-black/70">
-                            Sent. We’ll reply to <span className="font-medium text-black">{email || "your email"}</span>.
+                            Sent. We’ll reply to{" "}
+                            <span className="font-medium text-black">{submittedEmail ?? "your email"}</span>.
                         </div>
                     ) : null}
 

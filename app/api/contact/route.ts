@@ -11,6 +11,8 @@ type ContactPayload = {
     orderNumber?: string;
     message: string;
     company?: string; // honeypot
+    spindleSize: string;
+    hoseSize: string;
 };
 
 function isValidEmail(email: string) {
@@ -75,8 +77,8 @@ export async function POST(req: Request) {
     const orderNumber = clamp(body?.orderNumber?.trim() || "", 80);
     const message = clamp(body?.message?.trim() || "", 5000);
     const company = (body?.company || "").trim(); // honeypot
-
-    console.log(name, email, message, toEmail, fromEmail)
+    const spindleSize = clamp(body?.spindleSize?.trim() || "", 20);
+    const hoseSize = clamp(body?.hoseSize?.trim() || "", 20);
 
     // Honeypot triggered => pretend success
     if (company) {
@@ -95,47 +97,46 @@ export async function POST(req: Request) {
     if (orderNumber) subjectParts.push(`Order ${orderNumber}`);
     const subject = subjectParts.join(" — ");
 
-    const text = [
+    const lines: (string | null)[] = [
         `New contact form submission`,
         ``,
         `Name: ${name}`,
         `Email: ${email}`,
         `Topic: ${topic}`,
         orderNumber ? `Order: ${orderNumber}` : null,
+    ];
+
+    // Only include compatibility details if provided
+    if (spindleSize || hoseSize) {
+        lines.push(
+            ``,
+            `Compatibility Details:`,
+            spindleSize ? `Spindle size: ${spindleSize}` : null,
+            hoseSize ? `Hose size: ${hoseSize}` : null
+        );
+    }
+
+    lines.push(
         ``,
         `Message:`,
         message,
         ``,
         `—`,
-        `Sent from parallelbeam.com contact form`,
-    ]
-        .filter(Boolean)
-        .join("\n");
+        `Sent from parallelbeam.com contact form`
+    );
+
+    const text = lines.filter(Boolean).join("\n");
+
+
 
     try {
         await resend.emails.send({
             from: fromEmail,
             to: toEmail,
-            replyTo: email, // lets you hit reply in Gmail and respond to the customer
+            replyTo: email,
             subject,
             text,
         });
-
-        /* // Optional: auto-reply (comment out if you don't want it)
-        await resend.emails.send({
-            from: fromEmail,
-            to: email,
-            subject: "We received your message",
-            text: [
-                `Hi ${name},`,
-                ``,
-                `Thanks for reaching out to Parallel Beam. We received your message and will respond within 1–2 business days.`,
-                ``,
-                `If you’re asking about compatibility, including your machine/material/setup details helps us answer faster.`,
-                ``,
-                `— Parallel Beam`,
-            ].join("\n"),
-        }); */
 
         return NextResponse.json({ ok: true });
     } catch (err: any) {
