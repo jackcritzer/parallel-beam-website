@@ -82,7 +82,7 @@ export default async function HomePage() {
 				<div className="rounded-3xl border border-black/10 bg-white/70 p-4 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
 					<div className="aspect-[16/10] w-full overflow-hidden rounded-2xl border border-black/10 bg-white">
 						<Image
-							src="/images/herosection/hero1.jpg"
+							src="/images/hero/hero.jpg"
 							alt="Parallel Beam shop work"
 							width={1600}
 							height={1000}
