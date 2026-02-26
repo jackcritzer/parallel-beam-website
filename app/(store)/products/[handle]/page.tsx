@@ -118,10 +118,6 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                             </div>
                         ) : null}
 
-
-
-                        {/* <div className="mt-5 h-px w-full bg-black/10" /> */}
-
                         <div className="mt-6">
                             <PurchasePanel
                                 madeToOrder={product.madeToOrder?.value === "true"}
