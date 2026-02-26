@@ -3,7 +3,7 @@ import { shopifyFetch } from "@/app/lib/shopify/client";
 import { PRODUCT_BY_HANDLE, DEBUG_QUERY } from "@/app/lib/shopify/queries";
 import AddToCart from "./ui/AddToCart";
 import Container from "@/app/components/ui/Container";
-import ProductImageCarousel from "@/app/components/store/ProductImageCarousel";
+import ProductMediaCarousel from "@/app/components/store/ProductMediaCarousel";
 import { formatMoney } from "@/app/lib/utils/money";
 import { normalizePdpSections } from "@/lib/shopify/pdp";
 import { ProductSections } from "@/app/components/store/product/ProductSections";
@@ -12,7 +12,8 @@ import PurchasePanel from "./ui/PurchasePanel";
 import type {
     ShopifyImage,
     ShopifyProductVariant,
-    ShopifyMetafieldWithReferences
+    ShopifyMetafieldWithReferences,
+    ShopifyMetafieldValue
 } from "@/lib/shopify/types";
 
 import Link from "next/link";
@@ -50,12 +51,13 @@ export type ProductQuery = {
         options: Array<{ name: string; values: string[] }>;
         variants: { nodes: ShopifyProductVariant[] };
         pdpSections: ShopifyMetafieldWithReferences;
-        shortDescription: null | { value: string | null };
-        leadTime: null | { value: string | null };
-        shippingSummary: null | { value: string | null };
-        supportNote: null | { value: string | null };
-        compatibility: null | { value: string | null };
-        madeToOrder: null | { value: string | null };
+        shortDescription: ShopifyMetafieldValue;
+        leadTime: ShopifyMetafieldValue;
+        shippingSummary: ShopifyMetafieldValue;
+        supportNote: ShopifyMetafieldValue;
+        compatibility: ShopifyMetafieldValue;
+        madeToOrder: ShopifyMetafieldValue;
+        includes: ShopifyMetafieldValue;
         seo: null | {
             title: string | null;
             description: string | null;
@@ -73,29 +75,38 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
     }
 
     const product = data.product;
-
-    //productName = product.title;
-
-    const firstVariant = product.variants.nodes[0];
     const images = product.images.nodes;
 
     // after fetching product
     const sections = normalizePdpSections(product.pdpSections?.references?.nodes);
-
-    const compatibility: string[] = product.compatibility?.value ? JSON.parse(product.compatibility.value) : [];
+    const compatibilityChips: string[] = product.compatibility?.value ? JSON.parse(product.compatibility.value) : [];
 
     return (
         <Container>
             {/* Top: Gallery + Purchase */}
-            <div className="grid gap-10 lg:grid-cols-2 lg:items-start w-full">
-                <div>
-                    <ProductImageCarousel images={images} productTitle={product.title} />
+            <div className="grid gap-6 lg:gap-10 lg:grid-cols-2 lg:items-start w-full min-w-0">
+                <div className="min-w-0 space-y-6">
+                    <div className="min-w-0 relative overflow-hidden">
+                        <ProductMediaCarousel images={images} productTitle={product.title} />
+                    </div>
+                    {compatibilityChips.length > 0 ? (
+                        <div className="mt-4 flex flex-wrap gap-2">
+                            {compatibilityChips.slice(0, 6).map((item) => (
+                                <span
+                                    key={item}
+                                    className="inline-flex items-center rounded-full border border-black/5 bg-[#00000005] px-2.5 py-1 text-xs text-black/70"
+                                >
+                                    {item}
+                                </span>
+                            ))}
+                        </div>
+                    ) : null}
                 </div>
 
                 {/* Purchase column */}
-                <div className="lg:sticky lg:top-[calc(var(--header-h)+24px)]">
-                    <div className="rounded-3xl border border-black/10 bg-white/70 p-6 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
-                        <h1 className="text-3xl font-semibold text-black">{product.title}</h1>
+                <div className="">
+                    <div className="rounded-3xl border border-black/10 bg-white/70 p-4 sm:p-6 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
+                        <h1 className="text-2xl sm:text-3xl font-semibold text-black">{product.title}</h1>
 
                         {/* <div className="mt-3 text-lg font-medium text-black">
                             {formatMoney(firstVariant.price.amount, firstVariant.price.currencyCode)}
@@ -107,20 +118,9 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                             </div>
                         ) : null}
 
-                        {compatibility.length > 0 ? (
-                            <div className="mt-4 flex flex-wrap gap-2">
-                                {compatibility.slice(0, 6).map((item) => (
-                                    <span
-                                        key={item}
-                                        className="inline-flex items-center rounded-full border border-black/10 bg-white px-2.5 py-1 text-xs text-black/70"
-                                    >
-                                        {item}
-                                    </span>
-                                ))}
-                            </div>
-                        ) : null}
 
-                        <div className="mt-5 h-px w-full bg-black/10" />
+
+                        {/* <div className="mt-5 h-px w-full bg-black/10" /> */}
 
                         <div className="mt-6">
                             <PurchasePanel
@@ -128,17 +128,18 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                                 leadTime={product.leadTime?.value ?? null}
                                 options={product.options}
                                 variants={product.variants.nodes}
+                                includes={product.includes}
                             />
                         </div>
 
-                        <div className="mt-6 grid gap-2 text-sm text-black/60">
+                        <div className="mt-6 grid gap-2 text-xs text-black/50">
                             {/* {product.leadTime?.value ? <div>• {product.leadTime.value}</div> : null} */}
                             {product.shippingSummary?.value ? <div>• {product.shippingSummary.value}</div> : null}
                             {product.supportNote?.value ? <div>• {product.supportNote.value}</div> : null}
 
                             <div>
                                 • Questions?{" "}
-                                <Link href="contact" className="text-black underline underline-offset-4">
+                                <Link href="/contact" className="text-black underline underline-offset-4">
                                     Contact us
                                 </Link>
                             </div>

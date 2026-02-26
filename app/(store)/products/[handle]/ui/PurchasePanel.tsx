@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { formatMoney } from "@/app/lib/utils/money";
 import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
-import type { ShopifyProductVariant } from "@/app/lib/shopify/types";
+import type { ShopifyMetafieldValue, ShopifyProductVariant } from "@/app/lib/shopify/types";
 
 type ShopifyOption = { name: string; values: string[] };
 
@@ -17,13 +17,19 @@ export default function PurchasePanel({
     options,
     madeToOrder,
     leadTime,
+    includes
 }: {
     variants: ShopifyProductVariant[];
     options: ShopifyOption[];
     madeToOrder: boolean;
     leadTime: string | null;
+    includes: ShopifyMetafieldValue;
 }) {
-    const [variantId, setVariantId] = useState(variants[0]?.id ?? "");
+    const [variantId, setVariantId] = useState(
+        variants.find(v => v.availableForSale && (madeToOrder || (v.quantityAvailable ?? 1) > 0))?.id
+        ?? variants[0]?.id
+        ?? ""
+    );
     const [loading, setLoading] = useState(false);
     const [status, setStatus] = useState<string | null>(null);
 
@@ -33,7 +39,7 @@ export default function PurchasePanel({
     );
 
     const meaningfulOptions = useMemo(() => {
-        return (options ?? []).filter((o) => isMeaningfulOptionName(o.name) && o.values.length > 1);
+        return (options ?? []).filter((o) => isMeaningfulOptionName(o.name));
     }, [options]);
 
     const optionLabel = meaningfulOptions[0]?.name ?? null;
@@ -52,8 +58,8 @@ export default function PurchasePanel({
         (madeToOrder || (selectedVariant.quantityAvailable ?? 1) > 0);
 
     function displayVariantLabel(v: ShopifyProductVariant) {
-        const so = (v as any).selectedOptions as Array<{ name: string; value: string }> | undefined;
-        if (so && so.length === 1) return so[0].value; // 65mm / 80mm
+        const so = v.selectedOptions;
+        if (so?.length) return so.map((x) => x.value).join(" / "); // ex. 65mm / 80mm
         return v.title;
     }
 
@@ -83,22 +89,22 @@ export default function PurchasePanel({
 
     return (
         <div className="mt-5">
-            {/* Price: directly under title/description block */}
+            {/* PRICE BLOCK */}
             {selectedVariant ? (
-                <div className="mt-4 text-3xl font-semibold tracking-tight text-black">
-                    {formatMoney(selectedVariant.price.amount, selectedVariant.price.currencyCode)}
+                <div className="space-y-1">
+                    <div className="text-3xl font-semibold tracking-tight text-black">
+                        {formatMoney(selectedVariant.price.amount, selectedVariant.price.currencyCode)}
+                    </div>
+                    <div className="text-xs text-black/50">{stockLine}</div>
                 </div>
             ) : null}
 
-            {/* Availability line right under price */}
-            <div className="text-xs text-black/50 mt-3">{stockLine}</div>
-
-            {/* Option label + dropdown */}
-            {variants.length > 1 ? (
-                <div className="mt-5">
-                    {optionLabel ? (
-                        <label className="mb-2 block text-sm font-medium text-black/70">{optionLabel}</label>
-                    ) : null}
+            {/* CHOOSE BLOCK */}
+            {variants.length > 1 && optionLabel ? (
+                <div className="mt-5 space-y-2">
+                    <label className="block text-sm font-medium text-black/70">
+                        {optionLabel}
+                    </label>
 
                     <select
                         className="h-11 w-full rounded-xl border border-black/25 bg-white px-3 text-sm text-black outline-none hover:bg-black/5 focus:ring-2 focus:ring-black/10 disabled:opacity-50"
@@ -108,7 +114,10 @@ export default function PurchasePanel({
                         aria-label={optionLabel ?? "Select variant"}
                     >
                         {variants.map((v) => {
-                            const soldOut = !v.availableForSale || (!madeToOrder && (v.quantityAvailable ?? 1) <= 0);
+                            const soldOut =
+                                !v.availableForSale ||
+                                (!madeToOrder && (v.quantityAvailable ?? 1) <= 0);
+
                             return (
                                 <option key={v.id} value={v.id} disabled={soldOut}>
                                     {displayVariantLabel(v)}
@@ -120,16 +129,26 @@ export default function PurchasePanel({
                 </div>
             ) : null}
 
-            {/* Button */}
-            <button
-                className="mt-4 h-11 w-full rounded-xl border border-black/10 bg-black px-4 text-sm font-medium text-white hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60"
-                onClick={onAdd}
-                disabled={loading || !canAdd}
-            >
-                {loading ? "Adding..." : "Add to cart"}
-            </button>
+            {/* ACTION BLOCK */}
+            <div className="mt-5 space-y-3">
+                <button
+                    className="h-11 w-full rounded-xl border border-black/10 bg-black px-4 text-sm font-medium text-white hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60"
+                    onClick={onAdd}
+                    disabled={loading || !canAdd}
+                >
+                    {loading ? "Adding..." : "Add to cart"}
+                </button>
 
-            {status ? <div className="mt-3 text-sm text-black/70">{status}</div> : null}
+                {includes?.value ? (
+                    <div className="text-xs text-black/50 mt-3">
+                        In the box: {includes.value}
+                    </div>
+                ) : null}
+
+                {status ? (
+                    <div className="text-xs text-black/60">{status}</div>
+                ) : null}
+            </div>
         </div>
     );
 }

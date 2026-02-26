@@ -454,3 +454,13 @@ html {
 .manage>div:nth-child(2) h3 {
   color: #747474;
 }
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}

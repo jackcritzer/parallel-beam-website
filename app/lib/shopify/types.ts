@@ -8,15 +8,20 @@ export type ShopifyMoney = {
     currencyCode: string;
 };
 
+export type ShopifySelectedOption = {
+    name: string;
+    value: string;
+};
+
 export type ShopifyProductVariant = {
     id: string;
     title: string;
     availableForSale: boolean;
     price: ShopifyMoney;
     quantityAvailable: number;
+    selectedOptions?: ShopifySelectedOption[];
 };
 
-// Generic Metaobject structures (what Storefront returns)
 export type ShopifyMetaobjectField = {
     key: string;
     type: string;

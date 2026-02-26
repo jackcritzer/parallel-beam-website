@@ -356,12 +356,12 @@ export default function CartClient() {
 
                             <div className="flex items-center justify-between">
                                 <span>Shipping</span>
-                                <span className="text-black/60">Calculated at checkout</span>
+                                <span className="text-black/60 text-xs">Calculated at checkout</span>
                             </div>
 
                             <div className="flex items-center justify-between">
                                 <span>Tax</span>
-                                <span className="text-black/60">Calculated at checkout</span>
+                                <span className="text-black/60 text-xs">Calculated at checkout</span>
                             </div>
 
                             <div className="pt-3 mt-3 border-t border-black/10 flex items-center justify-between font-semibold text-black">

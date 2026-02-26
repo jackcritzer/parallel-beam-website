@@ -81,6 +81,7 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
             supportNote: metafield(namespace: "custom", key: "support_note") { value }
             compatibility: metafield(namespace: "custom", key: "compatibility") { value }
             madeToOrder: metafield(namespace: "custom", key: "made_to_order") { value }
+            includes: metafield(namespace: "custom", key: "includes") { value }
             seo { title description }
         }
     }

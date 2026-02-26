@@ -6,7 +6,7 @@ import Container from "@/app/components/ui/Container";
 
 export const metadata: Metadata = basicMetadata(
     "Contact",
-    "Questions about products, compatibility, lead times, or orders."
+    "Questions about products, compatibility, shipping, or orders."
 );
 
 export default function ContactPage() {
@@ -16,7 +16,8 @@ export default function ContactPage() {
                 <h1 className="text-3xl font-semibold text-black">Contact</h1>
 
                 <p className="mt-3 text-black/70 leading-relaxed">
-                    Questions about compatibility, lead time, or your order? Send a message and we’ll get back to you.
+                    Questions about compatibility, shipping, or your order? Send a message and we’ll get back to you.
+                    If you’re on a deadline, mention it in your note.
                 </p>
 
                 <div className="mt-6 grid gap-4 rounded-2xl border border-black/10 bg-white/70 p-5">
@@ -24,9 +25,10 @@ export default function ContactPage() {
                         <div className="font-medium text-black">What to include (recommended)</div>
                         <ul className="mt-2 list-disc pl-5 space-y-1">
                             <li>Product name</li>
-                            <li>Your machine/material/setup</li>
+                            <li>Your machine and spindle size (if relevant)</li>
+                            <li>Your material and approximate thickness</li>
                             <li>Order number (if applicable)</li>
-                            <li>Photos/video if something isn’t working as expected</li>
+                            <li>Photos or video if something isn’t working as expected</li>
                         </ul>
                     </div>
 

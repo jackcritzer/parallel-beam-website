@@ -24,7 +24,7 @@ type FeaturedProductResp = {
 };
 
 export default async function ShopPage() {
-    const featuredHandle = "vacuum-holddown";
+    const featuredHandle = "vacuum-pressure-foot";
 
     const [featuredRes, listRes] = await Promise.all([
         shopifyFetch<FeaturedProductResp>({
@@ -138,11 +138,11 @@ export default async function ShopPage() {
                             className="group rounded-2xl border border-black/10 bg-white/70 p-4 hover:bg-white/90 transition shadow-[0_10px_25px_rgba(0,0,0,0.06)]"
                         >
                             <div className="relative aspect-square w-full overflow-hidden rounded-xl border border-black/10 bg-black/5">
-                                {badgeText ? (
+                                {/* {badgeText ? (
                                     <div className="absolute right-3 top-3 z-10 rounded-full border border-black/10 bg-white/90 px-2.5 py-1 text-xs font-medium text-black/70 backdrop-blur">
                                         {badgeText}
                                     </div>
-                                ) : null}
+                                ) : null} */}
 
                                 {p.featuredImage?.url ? (
                                     <Image
