@@ -81,6 +81,7 @@ export default function PurchasePanel({
             openCartDrawer();
             window.dispatchEvent(new Event("pb:cart-updated"));
         } catch (e: any) {
+            console.log(e.message)
             setStatus(e.message || "Failed");
         } finally {
             setLoading(false);
@@ -95,7 +96,7 @@ export default function PurchasePanel({
                     <div className="text-3xl font-semibold tracking-tight text-black">
                         {formatMoney(selectedVariant.price.amount, selectedVariant.price.currencyCode)}
                     </div>
-                    <div className="text-xs text-black/50">{stockLine}</div>
+                    {/* <div className="text-xs text-black/50">{stockLine}</div> */}
                 </div>
             ) : null}
 
@@ -140,7 +141,7 @@ export default function PurchasePanel({
                 </button>
 
                 {includes?.value ? (
-                    <div className="text-xs text-black/50 mt-3">
+                    <div className="text-xs text-black/60 mt-3">
                         In the box: {includes.value}
                     </div>
                 ) : null}

@@ -70,16 +70,27 @@ function parseSpecRow(node: MetaobjectNode): SpecRow | null {
     };
 }
 
+function normalizeTitleKey(title: string) {
+    return title.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function parseSortKey(v: string | null | undefined): number | null {
+    if (!v) return null;
+    const n = Number(v.trim());
+    return Number.isFinite(n) ? n : null;
+}
+
 export function normalizePdpSections(nodes: PdpSectionNode[] | null | undefined): PdpSection[] {
     if (!nodes?.length) return [];
 
-    const sections: Array<PdpSection | null> = nodes.map((node) => {
+    const sections: Array<(PdpSection & { sortKey?: number | null }) | null> = nodes.map((node) => {
         const fm = fieldMap(node.fields);
 
         const title = fm.get("title")?.value?.trim() || "";
-        const variant = (fm.get("variant")?.value?.trim() || "text") as PdpSection["variant"];
-
         if (!title) return null;
+
+        const variantRaw = fm.get("variant")?.value?.trim() || "text";
+        const variant = variantRaw.toLowerCase() as PdpSection["variant"];
 
         const bodyField = fm.get("body");
         const bulletsField = fm.get("bullets");
@@ -95,17 +106,31 @@ export function normalizePdpSections(nodes: PdpSectionNode[] | null | undefined)
 
         const body = bodyField ? safeJsonParse(bodyField.value) : undefined;
 
-        const section: PdpSection = {
+        const sortKey = parseSortKey(fm.get("sort_key")?.value);
+
+        return {
             id: node.id,
             title,
             variant,
             ...(body !== undefined ? { body } : {}),
             ...(bullets?.length ? { bullets } : {}),
             ...(specRows?.length ? { specRows } : {}),
+            sortKey,
         };
-
-        return section;
     });
 
-    return sections.filter((s): s is PdpSection => s !== null);
+    const out = sections.filter((s): s is (PdpSection & { sortKey?: number | null }) => s !== null);
+
+    // Sort by sort_key if present; otherwise preserve Shopify order
+    return out
+        .slice()
+        .sort((a, b) => {
+            const ak = a.sortKey ?? null;
+            const bk = b.sortKey ?? null;
+            if (ak == null && bk == null) return 0;
+            if (ak == null) return 1;
+            if (bk == null) return -1;
+            return ak - bk;
+        })
+        .map(({ sortKey, ...section }) => section);
 }

@@ -10,6 +10,28 @@ type CartApiResp = {
     hasCartCookie: boolean;
 };
 
+type CartLike = { checkoutUrl?: string | null } | null | undefined;
+
+export function checkoutUrlOnSubdomain(checkoutUrl: string | null | undefined) {
+    console.log('checkout ', checkoutUrl)
+    if (!checkoutUrl) return null;
+    try {
+        const u = new URL(checkoutUrl);
+        u.hostname = "checkout.parallelbeam.com";
+        u.protocol = "https:";
+        return u.toString();
+    } catch {
+        return null;
+    }
+}
+
+export function goToCheckout(cart: CartLike) {
+    const rewritten = checkoutUrlOnSubdomain(cart?.checkoutUrl);
+    if (!rewritten) return; // optionally show toast
+    window.location.assign(rewritten);
+    console.log('GO TO CHECKOUT', rewritten)
+}
+
 export default function CartClient() {
     async function updateLine(lineId: string, quantity: number) {
         const res = await fetch("/api/shopify/cart/update", {
@@ -386,8 +408,9 @@ export default function CartClient() {
                             </Link>
                         </div>
 
-                        <a
-                            href={cart.checkoutUrl}
+                        <button
+                            onClick={() => goToCheckout(cart)}
+                            /* href={cart.checkoutUrl} */
                             aria-disabled={checkoutDisabled}
                             className={[
                                 "mt-4 inline-flex w-full items-center justify-center rounded-full border border-black/10 px-5 py-2 text-sm font-medium transition",
@@ -395,12 +418,12 @@ export default function CartClient() {
                                     ? "bg-black/5 text-black/40 cursor-not-allowed"
                                     : "bg-black text-white hover:bg-black/90",
                             ].join(" ")}
-                            onClick={(e) => {
-                                if (checkoutDisabled) e.preventDefault();
-                            }}
+                        /* onClick={(e) => {
+                            if (checkoutDisabled) e.preventDefault();
+                        }} */
                         >
                             {anyBusy ? "Updating…" : "Checkout"}
-                        </a>
+                        </button>
 
                         <div className="mt-3 sm:hidden">
                             <Link

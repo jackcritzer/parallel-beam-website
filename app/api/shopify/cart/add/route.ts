@@ -21,49 +21,64 @@ type CartLinesAddResp = {
 
 const CART_COOKIE = "pb_cart_id";
 
+async function createCartAndSetCookie(cookieStore: Awaited<ReturnType<typeof cookies>>) {
+    const created = await shopifyFetch<CartCreateResp>({ query: CART_CREATE });
+    const errs = created.cartCreate.userErrors;
+    if (errs.length) throw new Error(errs[0].message);
+
+    const newCartId = created.cartCreate.cart?.id;
+    if (!newCartId) throw new Error("Cart create failed");
+
+    cookieStore.set(CART_COOKIE, newCartId, {
+        httpOnly: true,
+        sameSite: "lax",
+        secure: process.env.NODE_ENV === "production",
+        path: "/",
+        maxAge: 60 * 60 * 24 * 30,
+    });
+    console.log('CREATE')
+
+    return newCartId;
+}
+
+async function addLine(cartId: string, variantId: string, quantity: number) {
+    const added = await shopifyFetch<CartLinesAddResp>({
+        query: CART_LINES_ADD,
+        variables: { cartId, lines: [{ merchandiseId: variantId, quantity }] },
+    });
+
+    const errs = added.cartLinesAdd.userErrors;
+    if (errs.length) {
+        return { ok: false as const, message: errs[0].message };
+    }
+    return { ok: true as const, cart: added.cartLinesAdd.cart };
+}
+
 export async function POST(req: Request) {
     const { variantId, quantity } = await req.json();
-
-    if (!variantId || !quantity) {
+    if (!variantId || quantity == null) {
         return NextResponse.json({ error: "Missing variantId or quantity" }, { status: 400 });
     }
 
     const cookieStore = await cookies();
-    const raw = cookieStore.get(CART_COOKIE)?.value;
-    let cartId = raw ? normalizeCartId(raw) : undefined;
+    let cartId = cookieStore.get(CART_COOKIE)?.value?.trim();
 
-    // Create cart if missing
-    if (!cartId) {
-        const created = await shopifyFetch<CartCreateResp>({ query: CART_CREATE });
-        const errors = created.cartCreate.userErrors;
-        if (errors.length) {
-            return NextResponse.json({ error: errors[0].message }, { status: 400 });
-        }
-        cartId = created.cartCreate.cart?.id;
-        if (!cartId) {
-            return NextResponse.json({ error: "Cart create failed" }, { status: 500 });
-        }
-        cookieStore.set(CART_COOKIE, cartId, {
-            httpOnly: true,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-            path: "/",
-            maxAge: 60 * 60 * 24 * 30,
-        });
+    if (!cartId) cartId = await createCartAndSetCookie(cookieStore);
+
+    console.log(cartId)
+
+    // First try
+    let result = await addLine(cartId, variantId, quantity);
+
+    // If cart is stale/invalid, recreate + retry once
+    if (!result.ok && /cart.*doesn'?t exist/i.test(result.message)) {
+        cartId = await createCartAndSetCookie(cookieStore);
+        result = await addLine(cartId, variantId, quantity);
     }
 
-    const added = await shopifyFetch<CartLinesAddResp>({
-        query: CART_LINES_ADD,
-        variables: {
-            cartId,
-            lines: [{ merchandiseId: variantId, quantity }],
-        },
-    });
-
-    const addErrors = added.cartLinesAdd.userErrors;
-    if (addErrors.length) {
-        return NextResponse.json({ error: addErrors[0].message }, { status: 400 });
+    if (!result.ok) {
+        return NextResponse.json({ error: result.message }, { status: 400 });
     }
 
-    return NextResponse.json({ cart: added.cartLinesAdd.cart });
+    return NextResponse.json({ cart: result.cart });
 }

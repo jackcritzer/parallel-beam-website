@@ -23,7 +23,7 @@ type FeaturedProductQuery = {
 };
 
 export default async function HomePage() {
-	const handle = "vacuum-pressure-foot";
+	const handle = "vacuum-pressure-foot-system";
 
 	const data = await shopifyFetch<FeaturedProductQuery>({
 		query: PRODUCT_FEATURED_BY_HANDLE,

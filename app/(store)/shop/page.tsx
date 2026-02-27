@@ -24,7 +24,7 @@ type FeaturedProductResp = {
 };
 
 export default async function ShopPage() {
-    const featuredHandle = "vacuum-pressure-foot";
+    const featuredHandle = "vacuum-pressure-foot-system";
 
     const [featuredRes, listRes] = await Promise.all([
         shopifyFetch<FeaturedProductResp>({

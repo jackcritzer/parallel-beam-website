@@ -90,14 +90,14 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
 export const CART_CREATE = /* GraphQL */ `
     mutation CartCreate {
         cartCreate {
-        cart {
-            id
-            checkoutUrl
-        }
-        userErrors {
-            field
-            message
-        }
+            cart {
+                id
+                checkoutUrl
+            }
+            userErrors {
+                field
+                message
+            }
         }
     }
 `;

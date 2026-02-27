@@ -1,5 +1,5 @@
 type ShopifyResponse<T> = {
-    data? : T,
+    data?: T,
     errors?: Array<{ message: string }>;
 }
 
@@ -8,13 +8,13 @@ const token = process.env.SHOPIFY_STOREFRONT_ACCESS_TOKEN;
 const version = process.env.SHOPIFY_STOREFRONT_API_VERSION || "2026-01";
 
 if (!domain || !token) {
-   throw new Error("Missing SHOPIFY_STORE_DOMAIN or SHOPIFY_STOREFRONT_ACCESS_TOKEN in .env.local");
+    throw new Error("Missing SHOPIFY_STORE_DOMAIN or SHOPIFY_STOREFRONT_ACCESS_TOKEN in .env.local");
 }
 
 const SHOPIFY_DOMAIN = domain;
 const SHOPIFY_TOKEN = token;
 
-const endpoint = `https:\\${domain}/api/${version}/graphql.json`;
+const endpoint = `https://${domain}/api/${version}/graphql.json`;
 
 export async function shopifyFetch<T>({
     query,

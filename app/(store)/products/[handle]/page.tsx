@@ -128,17 +128,17 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                             />
                         </div>
 
-                        <div className="mt-6 grid gap-2 text-xs text-black/50">
+                        <div className="mt-6 grid gap-1 text-xs text-black/50">
                             {/* {product.leadTime?.value ? <div>• {product.leadTime.value}</div> : null} */}
                             {product.shippingSummary?.value ? <div>• {product.shippingSummary.value}</div> : null}
                             {product.supportNote?.value ? <div>• {product.supportNote.value}</div> : null}
 
-                            <div>
+                            {/* <div>
                                 • Questions?{" "}
                                 <Link href="/contact" className="text-black underline underline-offset-4">
                                     Contact us
                                 </Link>
-                            </div>
+                            </div> */}
                         </div>
                     </div>
                 </div>
