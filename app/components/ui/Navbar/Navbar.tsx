@@ -9,7 +9,7 @@ import { Bars3Icon } from "@heroicons/react/24/outline";
 import Drawer from "./Drawer";
 import Drawerdata from "./Drawerdata";
 
-import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
+import { openCartDrawer } from "@/lib/ui/cartDrawer";
 
 type NavItem = { label: string; href: string; match?: "exact" | "startsWith" };
 

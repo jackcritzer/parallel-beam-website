@@ -1,9 +1,9 @@
 // app/page.tsx
 import Link from "next/link";
 import Image from "next/image";
-import { shopifyFetch } from "@/app/lib/shopify/client";
-import { PRODUCT_FEATURED_BY_HANDLE } from "@/app/lib/shopify/queries";
-import { formatMoney } from "@/app/lib/utils/money";
+import { shopifyFetch } from "@/lib/shopify/client";
+import { PRODUCT_FEATURED_BY_HANDLE } from "@/lib/shopify/queries";
+import { formatMoney } from "@/lib/utils/money";
 
 type FeaturedProductQuery = {
 	product: null | {

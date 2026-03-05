@@ -77,6 +77,7 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
             }
             shortDescription: metafield(namespace: "custom", key: "short_description") { value }
             leadTime: metafield(namespace: "custom", key: "lead_time") { value }
+            returnWindow: metafield(namespace: "custom", key: "return_window") { value }
             shippingSummary: metafield(namespace: "custom", key: "shipping_summary") { value }
             supportNote: metafield(namespace: "custom", key: "support_note") { value }
             compatibility: metafield(namespace: "custom", key: "compatibility") { value }
@@ -283,34 +284,29 @@ export const CART_LINES_REMOVE = /* GraphQL */ `
 `;
 
 export const PRODUCTS_LIST = /* GraphQL */ `
-    query ProductsList($first: Int!) {
-        products(first: $first) {
-            nodes {
-                id
-                title
-                handle
-                featuredImage {
-                    url
-                    altText
-                }
-                priceRange {
-                    minVariantPrice {
-                        amount
-                        currencyCode
-                    }
-                }
-                cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") { value }
-                shortDescription: metafield(namespace: "custom", key: "short_description") { value }
-                madeToOrder: metafield(namespace: "custom", key: "made_to_order") { value }
-                variants(first: 1) {
-                    nodes {
-                        availableForSale
-                        quantityAvailable
-                    }
-                }
-            }
+  query ProductsList($first: Int!) {
+    products(first: $first) {
+      nodes {
+        id
+        title
+        handle
+        featuredImage { url altText }
+        priceRange { minVariantPrice { amount currencyCode } }
+        cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") { value }
+        shortDescription: metafield(namespace: "custom", key: "short_description") { value }
+        returnWindow: metafield(namespace: "custom", key: "return_window") { value }
+        madeToOrder: metafield(namespace: "custom", key: "made_to_order") { value }
+
+        variants(first: 25) {
+          nodes {
+            id
+            availableForSale
+            quantityAvailable
+          }
         }
+      }
     }
+  }
 `;
 
 
@@ -333,6 +329,7 @@ export const PRODUCT_FEATURED_BY_HANDLE = /* GraphQL */ `
             }
             cardSubtitle: metafield(namespace: "custom", key: "card_subtitle") { value }
             shortDescription: metafield(namespace: "custom", key: "short_description") { value }
+            returnWindow: metafield(namespace: "custom", key: "return_window") { value }
             leadTime: metafield(namespace: "custom", key: "lead_time") { value }
             shippingSummary: metafield(namespace: "custom", key: "shipping_summary") { value }
             supportNote: metafield(namespace: "custom", key: "support_note") { value }

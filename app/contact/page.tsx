@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { basicMetadata } from "@/app/lib/seo";
+import { basicMetadata } from "@/lib/seo";
 import ContactForm from "./ui/ContactForm";
 import Container from "@/app/components/ui/Container";
 

@@ -2,9 +2,9 @@
 
 import { useMemo, useState } from "react";
 
-import { formatMoney } from "@/app/lib/utils/money";
-import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
-import { ShopifyProductVariant } from "@/app/lib/shopify/types";
+import { formatMoney } from "@/lib/utils/money";
+import { openCartDrawer } from "@/lib/ui/cartDrawer";
+import { ShopifyProductVariant } from "@/lib/shopify/types";
 
 
 export default function AddToCart({

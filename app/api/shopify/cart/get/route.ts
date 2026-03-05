@@ -1,8 +1,8 @@
 // app/api/shopify/cart/get/route.ts
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { shopifyFetch } from "@/app/lib/shopify/client";
-import { CART_GET } from "@/app/lib/shopify/queries";
+import { shopifyFetch } from "@/lib/shopify/client";
+import { CART_GET } from "@/lib/shopify/queries";
 
 type CartGetResp = { cart: any };
 

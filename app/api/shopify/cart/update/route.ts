@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { shopifyFetch } from "@/app/lib/shopify/client";
-import { CART_LINES_UPDATE } from "@/app/lib/shopify/queries";
-import { normalizeCartId } from "@/app/lib/shopify/cartId";
+import { shopifyFetch } from "@/lib/shopify/client";
+import { CART_LINES_UPDATE } from "@/lib/shopify/queries";
+import { normalizeCartId } from "@/lib/shopify/cartId";
 
 const CART_COOKIE = "pb_cart_id";
 

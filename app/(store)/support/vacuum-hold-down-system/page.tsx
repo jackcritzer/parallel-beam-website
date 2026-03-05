@@ -1,7 +1,7 @@
 // app/(store)/support/vacuum-pressure-foot/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
-import { basicMetadata } from "@/app/lib/seo";
+import { basicMetadata } from "@/lib/seo";
 import Container from "@/app/components/ui/Container";
 
 export const metadata: Metadata = basicMetadata(

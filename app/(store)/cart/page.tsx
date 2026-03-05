@@ -3,7 +3,7 @@ import Container from "@/app/components/ui/Container";
 import CartClient from "./CartClient";
 
 import type { Metadata } from "next";
-import { basicMetadata } from "@/app/lib/seo";
+import { basicMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = basicMetadata("Cart");
 

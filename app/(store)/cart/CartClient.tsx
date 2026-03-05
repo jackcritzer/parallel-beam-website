@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { formatMoney } from "@/app/lib/utils/money";
+import { formatMoney } from "@/lib/utils/money";
 
 type CartApiResp = {
     cart: any | null;

@@ -1,22 +1,14 @@
 // app/(store)/support/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
-import { basicMetadata } from "@/app/lib/seo";
+import { basicMetadata } from "@/lib/seo";
 import Container from "@/app/components/ui/Container";
+import Card from "@/app/components/ui/Card";
 
 export const metadata: Metadata = basicMetadata(
     "Support",
     "Support information and product guides for Parallel Beam."
 );
-
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-    return (
-        <section className="rounded-2xl border border-black/10 bg-white/70 p-5">
-            <h2 className="text-lg font-semibold text-black">{title}</h2>
-            <div className="mt-2 text-black/70 leading-relaxed">{children}</div>
-        </section>
-    );
-}
 
 export default function SupportPage() {
     return (
@@ -25,6 +17,13 @@ export default function SupportPage() {
                 <h1 className="text-3xl font-semibold text-black">Support</h1>
 
                 <div className="mt-6 space-y-6">
+
+                    <Card title="">
+                        <p className="text-sm">
+                            For product questions, installation help, or order support, email: support@parallelbeam.com
+                        </p>
+                    </Card>
+
                     <Card title="Product guides">
                         <p className="text-sm">
                             Find installation, operation, and troubleshooting guides for Parallel Beam products.

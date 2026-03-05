@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatMoney } from "@/app/lib/utils/money";
-import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
-import type { ShopifyMetafieldValue, ShopifyProductVariant } from "@/app/lib/shopify/types";
+import { formatMoney } from "@/lib/utils/money";
+import { openCartDrawer } from "@/lib/ui/cartDrawer";
+import type { ShopifyMetafieldValue, ShopifyProductVariant } from "@/lib/shopify/types";
 
 type ShopifyOption = { name: string; values: string[] };
 
@@ -17,13 +17,15 @@ export default function PurchasePanel({
     options,
     madeToOrder,
     leadTime,
-    includes
+    includes,
+    returnWindow
 }: {
     variants: ShopifyProductVariant[];
     options: ShopifyOption[];
     madeToOrder: boolean;
     leadTime: string | null;
     includes: ShopifyMetafieldValue;
+    returnWindow: ShopifyMetafieldValue;
 }) {
     const [variantId, setVariantId] = useState(
         variants.find(v => v.availableForSale && (madeToOrder || (v.quantityAvailable ?? 1) > 0))?.id

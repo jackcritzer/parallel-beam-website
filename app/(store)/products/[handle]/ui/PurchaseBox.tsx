@@ -1,9 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { formatMoney } from "@/app/lib/utils/money";
-import { openCartDrawer } from "@/app/lib/ui/cartDrawer";
-import type { ShopifyProductVariant } from "@/app/lib/shopify/types";
+import { formatMoney } from "@/lib/utils/money";
+import { openCartDrawer } from "@/lib/ui/cartDrawer";
+import type { ShopifyProductVariant } from "@/lib/shopify/types";
 
 type ShopifyOption = { name: string; values: string[] };
 

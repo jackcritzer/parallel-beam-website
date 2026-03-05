@@ -1,9 +1,9 @@
 // app/api/shopify/cart/add/route.ts
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
-import { shopifyFetch } from "@/app/lib/shopify/client";
-import { CART_CREATE, CART_LINES_ADD } from "@/app/lib/shopify/queries";
-import { normalizeCartId } from "@/app/lib/shopify/cartId";
+import { shopifyFetch } from "@/lib/shopify/client";
+import { CART_CREATE, CART_LINES_ADD } from "@/lib/shopify/queries";
+import { normalizeCartId } from "@/lib/shopify/cartId";
 
 type CartCreateResp = {
     cartCreate: {

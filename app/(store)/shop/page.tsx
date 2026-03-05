@@ -1,12 +1,12 @@
 import Link from "next/link";
 import Image from "next/image";
-import { shopifyFetch } from "@/app/lib/shopify/client";
-import { PRODUCT_FEATURED_BY_HANDLE, PRODUCTS_LIST } from "@/app/lib/shopify/queries";
-import { formatMoney } from "@/app/lib/utils/money";
-import { ShopifyProductCard } from "@/app/lib/shopify/types";
+import { shopifyFetch } from "@/lib/shopify/client";
+import { PRODUCT_FEATURED_BY_HANDLE, PRODUCTS_LIST } from "@/lib/shopify/queries";
+import { formatMoney } from "@/lib/utils/money";
+import { ShopifyProductCard } from "@/lib/shopify/types";
 import Container from "@/app/components/ui/Container";
 import type { Metadata } from "next";
-import { basicMetadata } from "@/app/lib/seo";
+import { basicMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = basicMetadata(
     "Shop",

@@ -1,11 +1,13 @@
 /** @type {import('tailwindcss').Config} */
+import typography from "@tailwindcss/typography";
+
 module.exports = {
   darkMode: "class",
   content: [
     "./app/**/*.{js,ts,jsx,tsx}",
     "./pages/**/*.{js,ts,jsx,tsx}",
     "./components/**/*.{js,ts,jsx,tsx}",
-
+    "./lib/**/*.{js,ts,jsx,tsx}",
     // Or if using `src` directory:
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
@@ -13,7 +15,7 @@ module.exports = {
     screens: {
       'sm': '640px',
       'md': '768px',
-      'lg': '1150px', // change the value of lg to 1150px
+      'lg': '1150px',
       'xl': '1280px',
       '2xl': '1536px',
     },
@@ -30,18 +32,18 @@ module.exports = {
       'darkblue': '#1E013A',
       'offwhite': 'rgba(255, 255, 255, 0.75)',
       'lightblack': 'rgba(0, 0, 0, 0.55)',
-      'bluish' : 'rgba(14, 13, 13, 0.75)',
-      'testColor' : 'rgba(54, 54, 54, 0.75)',
+      'bluish': 'rgba(14, 13, 13, 0.75)',
+      'testColor': 'rgba(54, 54, 54, 0.75)',
       'grey': '#909090',
-      'bgblue' : '#02398A',
-      'darkgrey' : '#747474',
-      'faqblue' : '#0861FF',
-      'gold' : '#FAAF38',
+      'bgblue': '#02398A',
+      'darkgrey': '#747474',
+      'faqblue': '#0861FF',
+      'gold': '#FAAF38',
       'hoblue': '#0000FF',
-      'btnblue' : "#267dff",
-      'bggrey' : '#DDDDDD',
-      'footer' : 'rgba(226, 223, 223, 0.75)',
-      'linegrey' : "#C4C4C4",
+      'btnblue': "#267dff",
+      'bggrey': '#DDDDDD',
+      'footer': 'rgba(226, 223, 223, 0.75)',
+      'linegrey': "#C4C4C4",
       'beamblue': '#2FC3EB',
       'beamorange': '#F29F32',
       'framepurple': '#3A163F',
@@ -71,5 +73,5 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [typography],
 }

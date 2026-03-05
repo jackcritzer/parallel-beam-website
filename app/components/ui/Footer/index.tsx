@@ -37,7 +37,7 @@ export default function Footer() {
 
                     {/* Help */}
                     <div className="lg:col-span-4">
-                        <div className="text-sm font-semibold text-black">Help</div>
+                        <div className="text-sm font-semibold text-black">Support</div>
                         <ul className="mt-3 space-y-2 text-sm">
                             <li>
                                 <Link className="text-black/70 hover:text-black" href="/shipping">
@@ -74,16 +74,31 @@ export default function Footer() {
                     </div>
 
                     <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs">
-                        <Link className="text-black/60 hover:text-black" href="/shipping">
-                            Shipping
+                        <Link className="text-black/60 hover:text-black" href="/policies/privacy">
+                            Privacy Policy
                         </Link>
-                        <Link className="text-black/60 hover:text-black" href="/returns">
+                        <Link className="text-black/60 hover:text-black" href="/policies/terms">
+                            Terms of Service
+                        </Link>
+                        <Link className="text-black/60 hover:text-black" href="/policies/shipping">
+                            Shipping Policy
+                        </Link>
+                        <Link className="text-black/60 hover:text-black" href="/policies/returns">
                             Returns
                         </Link>
                         <Link className="text-black/60 hover:text-black" href="/support">
                             Support
                         </Link>
                     </div>
+                </div>
+
+                <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <a
+                        className="underline underline-offset-4 text-xs text-black/70"
+                        href="mailto:support@parallelbeam.com"
+                    >
+                        support@parallelbeam.com
+                    </a>
                 </div>
             </div>
         </footer>

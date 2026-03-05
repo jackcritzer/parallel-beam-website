@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { Resend } from "resend";
 
 import { headers } from "next/headers";
-import { contactRatelimit } from "@/app/lib/security/ratelimit";
+import { contactRatelimit } from "@/lib/security/ratelimit";
 
 type ContactPayload = {
     name: string;
@@ -58,7 +58,7 @@ export async function POST(req: Request) {
 
     const resendKey = process.env.RESEND_API_KEY;
     const toEmail = process.env.CONTACT_TO_EMAIL || "support@parallelbeam.com";
-    const fromEmail = process.env.CONTACT_FROM_EMAIL || "onboarding@resend.dev";
+    const fromEmail = process.env.CONTACT_FROM_EMAIL || "support@mail.parallelbeam.com";
 
     if (!resendKey) {
         return NextResponse.json({ error: "Missing RESEND_API_KEY" }, { status: 500 });
@@ -82,18 +82,19 @@ export async function POST(req: Request) {
 
     // Honeypot triggered => pretend success
     if (company) {
+        console.log('HONEYPOT')
         return NextResponse.json({ ok: true });
     }
 
     if (!name) return NextResponse.json({ error: "Name is required." }, { status: 400 });
     if (!isValidEmail(email)) return NextResponse.json({ error: "Valid email is required." }, { status: 400 });
-    if (!message || message.length === 0) {
+    if (!message || message.length < 5 || message.length > 2000) {
         return NextResponse.json({ error: "Message is required." }, { status: 400 });
     }
 
     const resend = new Resend(resendKey);
 
-    const subjectParts = [`[PB Contact] ${topic}`];
+    const subjectParts = [`[Contact Form] ${topic}`];
     if (orderNumber) subjectParts.push(`Order ${orderNumber}`);
     const subject = subjectParts.join(" — ");
 
@@ -120,23 +121,25 @@ export async function POST(req: Request) {
         ``,
         `Message:`,
         message,
-        ``,
-        `—`,
-        `Sent from parallelbeam.com contact form`
     );
 
     const text = lines.filter(Boolean).join("\n");
 
-
-
     try {
-        await resend.emails.send({
+        const { data, error } = await resend.emails.send({
             from: fromEmail,
             to: toEmail,
             replyTo: email,
             subject,
             text,
         });
+
+        if (error) {
+            return NextResponse.json(
+                { error: error.message || "Failed to send email." },
+                { status: 500 }
+            );
+        }
 
         return NextResponse.json({ ok: true });
     } catch (err: any) {

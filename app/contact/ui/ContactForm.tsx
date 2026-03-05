@@ -35,6 +35,7 @@ export default function ContactForm() {
         if (!name.trim()) return false;
         if (!isValidEmail(email)) return false;
         if (!message.trim()) return false;
+        if (message.length < 5 || message.length > 2000) return false;
         return true;
     }, [state, name, email, message]);
 

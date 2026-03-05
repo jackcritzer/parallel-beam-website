@@ -1,22 +1,14 @@
 // app/(store)/returns/page.tsx
 import type { Metadata } from "next";
-import { basicMetadata } from "@/app/lib/seo";
+import { basicMetadata } from "@/lib/seo";
 import Container from "@/app/components/ui/Container";
 import Link from "next/link";
+import Card from "@/app/components/ui/Card";
 
 export const metadata: Metadata = basicMetadata(
     "Returns",
     "Return policy for Parallel Beam products."
 );
-
-function Card({ title, children }: { title: string; children: React.ReactNode }) {
-    return (
-        <section className="rounded-2xl border border-black/10 bg-white/70 p-5">
-            <h2 className="text-lg font-semibold text-black">{title}</h2>
-            <div className="mt-2 text-black/70 leading-relaxed">{children}</div>
-        </section>
-    );
-}
 
 export default function ReturnsPage() {
     return (
@@ -37,8 +29,7 @@ export default function ReturnsPage() {
 
                     <Card title="Eligible returns">
                         <p>
-                            In-stock items may be returned within 14 days of delivery if unused, unmodified, and in original condition.
-                            Returned items are inspected on arrival before a refund is issued.
+                            In-stock items may be returned within 30 days of delivery if unused or lightly installed and removed without damage, and in original condition. Returned items are inspected prior to refund.
                         </p>
                         <p className="mt-3">
                             Return shipping is the buyer’s responsibility unless the item arrived damaged or we shipped the wrong item.
@@ -61,7 +52,7 @@ export default function ReturnsPage() {
 
                     <Card title="How to start a return">
                         <p>
-                            Email us with your order number and a short description of the issue. If applicable, include photos. We will
+                            Email <a href="mailto:support@parallelbeam.com">support@parallelbeam.com</a> with your order number and a short description of the issue. If applicable, include photos. We will
                             reply with next steps.
                         </p>
                     </Card>

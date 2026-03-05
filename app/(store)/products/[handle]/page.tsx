@@ -1,10 +1,10 @@
 // app/(store)/products/[handle]/page.tsx
-import { shopifyFetch } from "@/app/lib/shopify/client";
-import { PRODUCT_BY_HANDLE, DEBUG_QUERY } from "@/app/lib/shopify/queries";
+import { shopifyFetch } from "@/lib/shopify/client";
+import { PRODUCT_BY_HANDLE, DEBUG_QUERY } from "@/lib/shopify/queries";
 import AddToCart from "./ui/AddToCart";
 import Container from "@/app/components/ui/Container";
 import ProductMediaCarousel from "@/app/components/store/ProductMediaCarousel";
-import { formatMoney } from "@/app/lib/utils/money";
+import { formatMoney } from "@/lib/utils/money";
 import { normalizePdpSections } from "@/lib/shopify/pdp";
 import { ProductSections } from "@/app/components/store/product/ProductSections";
 import PurchaseBox from "./ui/PurchaseBox";
@@ -19,7 +19,7 @@ import type {
 import Link from "next/link";
 
 import type { Metadata } from "next";
-import { title as titleWithSite } from "@/app/lib/seo";
+import { title as titleWithSite } from "@/lib/seo";
 
 async function getProduct(handle: string) {
     return shopifyFetch<ProductQuery>({
@@ -58,6 +58,7 @@ export type ProductQuery = {
         compatibility: ShopifyMetafieldValue;
         madeToOrder: ShopifyMetafieldValue;
         includes: ShopifyMetafieldValue;
+        returnWindow: ShopifyMetafieldValue;
         seo: null | {
             title: string | null;
             description: string | null;
@@ -125,6 +126,7 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                                 options={product.options}
                                 variants={product.variants.nodes}
                                 includes={product.includes}
+                                returnWindow={product.returnWindow}
                             />
                         </div>
 
