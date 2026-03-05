@@ -1,7 +1,9 @@
-import React, { ReactNode } from "react";
-import { XMarkIcon } from '@heroicons/react/24/outline'
-import Link from "next/link";
+"use client";
 
+import React, { ReactNode, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { XMarkIcon } from "@heroicons/react/24/outline";
+import Link from "next/link";
 
 interface DrawerProps {
     children: ReactNode;
@@ -9,50 +11,69 @@ interface DrawerProps {
     setIsOpen: (isOpen: boolean) => void;
 }
 
-const Drawer = ({ children, isOpen, setIsOpen }: DrawerProps) => {
+export default function Drawer({ children, isOpen, setIsOpen }: DrawerProps) {
+    const [mounted, setMounted] = useState(false);
 
-    return (
-        <main
-            className={
-                " fixed overflow-hidden z-10 bg-gray-900 bg-opacity-25 inset-0 transform ease-in-out " +
-                (isOpen
-                    ? " transition-opacity opacity-100 duration-500 translate-x-0  "
-                    : " transition-all delay-500 opacity-0 -translate-x-full  ")
-            }
-        >
-            <section
-                className={
-                    "w-340px max-w-lg left-0 absolute bg-white h-full shadow-xl delay-400 duration-500 ease-in-out transition-all transform " +
-                    (isOpen ? "translate-x-0" : "-translate-x-full")
-                }
-            >
+    // Ensure we only portal on client
+    useEffect(() => setMounted(true), []);
 
-                <article className="relative w-340px max-w-lg pb-10 flex flex-col space-y-6 h-full">
-                    <header className="px-4 py-4 flex items-center">
+    // Close on Escape
+    useEffect(() => {
+        function onKeyDown(e: KeyboardEvent) {
+            if (e.key === "Escape") setIsOpen(false);
+        }
+        if (isOpen) window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [isOpen, setIsOpen]);
 
-                        <div className="flex flex-shrink-0 items-center border-right">
-                            <Link href="/" className='text-2xl font-semibold text-black'>
-                                Parallel Beam
-                            </Link>
-                        </div>
+    // Prevent background scroll when open
+    useEffect(() => {
+        if (!isOpen) return;
+        const prev = document.body.style.overflow;
+        document.body.style.overflow = "hidden";
+        return () => {
+            document.body.style.overflow = prev;
+        };
+    }, [isOpen]);
 
-                        <XMarkIcon className="block h-6 w-6" onClick={() => {
-                            setIsOpen(false);
-                        }} />
+    if (!mounted || !isOpen) return null;
+
+    const ui = (
+        <div className="fixed inset-0 z-[99999]">
+            {/* Backdrop */}
+            <button
+                aria-label="Close menu"
+                className="absolute inset-0 bg-black/40"
+                onClick={() => setIsOpen(false)}
+            />
+
+            {/* Sheet */}
+            <aside className="absolute left-0 top-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl">
+                <div className="flex h-full flex-col">
+                    <header className="flex items-center gap-3 border-b border-black/10 px-4 py-3">
+                        <Link
+                            href="/"
+                            className="text-lg font-semibold text-black"
+                            onClick={() => setIsOpen(false)}
+                        >
+                            Parallel Beam
+                        </Link>
+
+                        <button
+                            type="button"
+                            aria-label="Close menu"
+                            onClick={() => setIsOpen(false)}
+                            className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-md text-black/70 hover:bg-black/5 hover:text-black"
+                        >
+                            <XMarkIcon className="h-6 w-6" />
+                        </button>
                     </header>
-                    <div onClick={() => {
-                        setIsOpen(false);
-                    }}>{children}</div>
-                </article>
-            </section>
-            <section
-                className="w-screen h-full cursor-pointer "
-                onClick={() => {
-                    setIsOpen(false);
-                }}
-            ></section>
-        </main>
-    );
-}
 
-export default Drawer;
+                    <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+                </div>
+            </aside>
+        </div>
+    );
+
+    return createPortal(ui, document.body);
+}

@@ -91,7 +91,7 @@ export default function PurchasePanel({
     }
 
     return (
-        <div className="mt-5">
+        <div>
             {/* PRICE BLOCK */}
             {selectedVariant ? (
                 <div className="space-y-1">
@@ -104,7 +104,7 @@ export default function PurchasePanel({
 
             {/* CHOOSE BLOCK */}
             {variants.length > 1 && optionLabel ? (
-                <div className="mt-5 space-y-2">
+                <div className="mt-4 space-y-2">
                     <label className="block text-sm font-medium text-black/70">
                         {optionLabel}
                     </label>
@@ -133,7 +133,7 @@ export default function PurchasePanel({
             ) : null}
 
             {/* ACTION BLOCK */}
-            <div className="mt-5 space-y-3">
+            <div className="mt-4 space-y-2">
                 <button
                     className="h-11 w-full rounded-xl border border-black/10 bg-black px-4 text-sm font-medium text-white hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60"
                     onClick={onAdd}

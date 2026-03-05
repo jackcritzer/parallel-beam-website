@@ -9,6 +9,7 @@ import { normalizePdpSections } from "@/lib/shopify/pdp";
 import { ProductSections } from "@/app/components/store/product/ProductSections";
 import PurchaseBox from "./ui/PurchaseBox";
 import PurchasePanel from "./ui/PurchasePanel";
+import StickyBuyBar from "@/app/components/store/StickyBuyBar";
 import type {
     ShopifyImage,
     ShopifyProductVariant,
@@ -82,44 +83,57 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
     const sections = normalizePdpSections(product.pdpSections?.references?.nodes);
     const compatibilityChips: string[] = product.compatibility?.value ? JSON.parse(product.compatibility.value) : [];
 
+    const meaningfulOptions = (product.options ?? []).filter((o) => {
+        const n = (o.name ?? "").trim().toLowerCase();
+        return n !== "title" && n !== "default title";
+    });
+
+    const hasMeaningfulOptions = meaningfulOptions.length > 0 && (meaningfulOptions[0]?.values?.length ?? 0) > 1;
+
+    const firstVariant = product.variants.nodes[0] ?? null;
+    const priceText = firstVariant
+        ? formatMoney(firstVariant.price.amount, firstVariant.price.currencyCode)
+        : "";
+
+    const ctaLabel = hasMeaningfulOptions ? "Select options" : "Add to cart";
+
     return (
-        <Container>
-            {/* Top: Gallery + Purchase */}
-            <div className="grid gap-6 lg:gap-10 lg:grid-cols-2 lg:items-start w-full min-w-0">
-                <div className="min-w-0 space-y-6">
-                    <div className="min-w-0 relative overflow-hidden">
-                        <ProductMediaCarousel images={images} productTitle={product.title} />
-                    </div>
-                    {compatibilityChips.length > 0 ? (
-                        <div className="mt-4 flex flex-wrap gap-2">
-                            {compatibilityChips.slice(0, 6).map((item) => (
-                                <span
-                                    key={item}
-                                    className="inline-flex items-center rounded-full border border-black/5 bg-[#00000005] px-2.5 py-1 text-xs text-black/70"
-                                >
-                                    {item}
-                                </span>
-                            ))}
+        <>
+            <Container>
+                {/* Mobile: Title only above images */}
+                <div className="lg:hidden mb-4 w-full">
+                    <h1 className="text-2xl font-semibold text-black">{product.title}</h1>
+                    {product.shortDescription?.value ? (
+                        <div className="mt-3 text-black/70 leading-snug max-w-[42ch] text-sm">
+                            {product.shortDescription.value}
                         </div>
                     ) : null}
                 </div>
 
-                {/* Purchase column */}
-                <div className="">
-                    <div className="rounded-3xl border border-black/10 bg-white/70 p-4 sm:p-6 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
-                        <h1 className="text-2xl sm:text-3xl font-semibold text-black">{product.title}</h1>
-
-                        {/* <div className="mt-3 text-lg font-medium text-black">
-                            {formatMoney(firstVariant.price.amount, firstVariant.price.currencyCode)}
-                        </div> */}
-
-                        {product.shortDescription?.value ? (
-                            <div className="mt-3 text-black/70 leading-relaxed whitespace-pre-line max-w-prose text-sm">
-                                {product.shortDescription.value}
+                {/* Top: Gallery + Purchase */}
+                <div className="grid gap-4 lg:gap-10 lg:grid-cols-2 lg:items-start w-full min-w-0">
+                    <div className="order-2 lg:order-1 min-w-0 space-y-4 lg:space-y-6">
+                        <div className="min-w-0 relative overflow-hidden">
+                            <ProductMediaCarousel images={images} productTitle={product.title} />
+                        </div>
+                        {compatibilityChips.length > 0 &&
+                            <div className="mt-4 hidden flex-wrap gap-2 lg:flex">
+                                {compatibilityChips.slice(0, 6).map((item) => (
+                                    <span
+                                        key={item}
+                                        className="inline-flex items-center rounded-full border border-black/5 bg-black/[0.03] px-2 py-1 text-xs text-black/70"
+                                    >
+                                        {item}
+                                    </span>
+                                ))}
                             </div>
-                        ) : null}
 
-                        <div className="mt-6">
+                        }
+
+                        <div id="purchase" />
+
+                        {/* Mobile: compact purchase block under images */}
+                        <div className="mt-4 lg:hidden rounded-2xl border border-black/10 bg-white/70 p-4 shadow-[0_12px_24px_rgba(0,0,0,0.08)]">
                             <PurchasePanel
                                 madeToOrder={product.madeToOrder?.value === "true"}
                                 leadTime={product.leadTime?.value ?? null}
@@ -130,23 +144,64 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                             />
                         </div>
 
-                        <div className="mt-6 grid gap-1 text-xs text-black/50">
-                            {/* {product.leadTime?.value ? <div>• {product.leadTime.value}</div> : null} */}
-                            {product.shippingSummary?.value ? <div>• {product.shippingSummary.value}</div> : null}
-                            {product.supportNote?.value ? <div>• {product.supportNote.value}</div> : null}
+                        <div className="mt-4 flex flex-wrap gap-2 lg:hidden">
+                            {compatibilityChips.length > 0 &&
+                                <div className="mt-2 flex flex-wrap gap-2 lg:hidden">
+                                    {compatibilityChips.slice(0, 4).map((item) => (
+                                        <span
+                                            key={item}
+                                            className="inline-flex items-center rounded-full border border-black/5 bg-black/[0.03] px-2 py-0.5 text-[11px] text-black/70"
+                                        >
+                                            {item}
+                                        </span>
+                                    ))}
+                                </div>
+                            }
+                        </div>
+                    </div>
 
-                            {/* <div>
-                                • Questions?{" "}
-                                <Link href="/contact" className="text-black underline underline-offset-4">
-                                    Contact us
-                                </Link>
-                            </div> */}
+                    {/* Purchase column (desktop only) */}
+                    <div className="hidden lg:block order-1 lg:order-2">
+                        <div className="rounded-3xl border border-black/10 bg-white/70 p-4 sm:p-6 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
+                            <h1 className="text-2xl sm:text-3xl font-semibold text-black">{product.title}</h1>
+
+                            {product.shortDescription?.value ? (
+                                <div className="mt-3 text-black/70 leading-snug max-w-[42ch] text-sm">
+                                    {product.shortDescription.value}
+                                </div>
+                            ) : null}
+
+                            <div className="mt-6">
+                                <PurchasePanel
+                                    madeToOrder={product.madeToOrder?.value === "true"}
+                                    leadTime={product.leadTime?.value ?? null}
+                                    options={product.options}
+                                    variants={product.variants.nodes}
+                                    includes={product.includes}
+                                    returnWindow={product.returnWindow}
+                                />
+                            </div>
+
+                            <div className="mt-6 grid gap-1 text-xs text-black/50">
+                                {product.shippingSummary?.value ? <div>• {product.shippingSummary.value}</div> : null}
+                                {product.supportNote?.value ? <div>• {product.supportNote.value}</div> : null}
+
+                                {/* <div>
+                                    • Questions?{" "}
+                                    <Link href="/contact" className="text-black underline underline-offset-4">
+                                        Contact us
+                                    </Link>
+                                </div> */}
+                            </div>
                         </div>
                     </div>
                 </div>
-            </div>
 
-            <ProductSections sections={sections} />
-        </Container>
+                <ProductSections sections={sections} />
+                {/* <StickyBuyBar /> */}
+            </Container>
+            <StickyBuyBar priceText={priceText} ctaLabel={ctaLabel} />
+        </>
+
     );
 }

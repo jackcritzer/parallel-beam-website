@@ -495,7 +495,7 @@ export default function ProductMediaCarousel({
                                         onClick={() => scrollTo(idx)}
                                         aria-label={`Select image ${idx + 1}`}
                                         className={[
-                                            "relative flex-[0_0_auto] overflow-hidden rounded-xl border transition",
+                                            "relative flex-[0_0_auto] overflow-hidden rounded-2xl border transition",
                                             "focus:outline-none focus-visible:ring-2 focus-visible:ring-black/30",
                                             active
                                                 ? "border-black/50 ring-2 ring-black/10"

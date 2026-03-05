@@ -46,7 +46,7 @@ export default function RootLayout({
 						<Navbar />
 					</header>
 					<ScrollToTop />
-					<main className="pt-[calc(32px+var(--header-h))] flex-1 px-4 pb-10">
+					<main className="pt-[calc(12px+var(--header-h))] lg:pt-[calc(32px+var(--header-h))] flex-1 px-4 pb-10">
 						<div className="mx-auto max-w-6xl surface p-1 sm:px-12 sm:py-16">
 							{children}
 							<Analytics />

@@ -11,7 +11,7 @@
 @tailwind utilities;
 
 :root {
-  --header-h: 110px;
+  --header-h: 64px;
 
   /* Theme tokens */
   --bg: #f9fafb;
@@ -21,6 +21,12 @@
   --dot: rgba(0, 0, 0, 0.06);
   --accent-glow: rgba(56, 189, 248, 0.15);
   /* beam-blue style */
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --header-h: 80px;
+  }
 }
 
 @layer base {

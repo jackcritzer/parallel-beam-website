@@ -34,6 +34,11 @@ export default function Navbar() {
     const pathname = usePathname();
     const [isOpen, setIsOpen] = useState(false);
 
+    useEffect(() => {
+        // Close mobile drawer on navigation so it never gets stuck open
+        setIsOpen(false);
+    }, [pathname]);
+
     // Primary = store-first
     const primaryLinks: NavItem[] = useMemo(
         () => [
@@ -100,7 +105,7 @@ export default function Navbar() {
                                     width={300}
                                     height={100}
                                     priority
-                                    className="h-12 w-auto sm:h-[3.5rem]"
+                                    className="h-8 w-auto sm:h-10 lg:h-12"
                                 />
                             </Link>
                         </div>
