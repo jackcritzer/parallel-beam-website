@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import useEmblaCarousel from "embla-carousel-react";
-import type { EmblaCarouselType } from "embla-carousel"
+import type { EmblaCarouselType } from "embla-carousel";
 import Image from "next/image";
 import { createPortal } from "react-dom";
 
@@ -47,6 +47,9 @@ function Lightbox({
 
     const dragging = useRef(false);
     const last = useRef({ x: 0, y: 0 });
+    const pointers = useRef(new Map<number, { x: number; y: number }>());
+    const pinchStartDistance = useRef(0);
+    const pinchStartScale = useRef(1);
 
     useEffect(() => setMounted(true), []);
     useDisableBodyScroll(open);
@@ -128,11 +131,24 @@ function Lightbox({
         });
     }, []);
 
-    const onWheel = useCallback((e: React.WheelEvent) => {
-        e.preventDefault();
-
+    const zoomAtPoint = useCallback((clientX: number, clientY: number, nextScale: number, prevScale = scaleRef.current) => {
         const el = viewportRef.current;
         if (!el) return;
+
+        const rect = el.getBoundingClientRect();
+        const px = clientX - rect.left - rect.width / 2;
+        const py = clientY - rect.top - rect.height / 2;
+        const k = 1 - nextScale / prevScale;
+
+        setPan((p) => {
+            if (nextScale <= 1) return { x: 0, y: 0 };
+            return { x: p.x + px * k, y: p.y + py * k };
+        });
+        setScale(nextScale);
+    }, []);
+
+    const onWheel = useCallback((e: React.WheelEvent) => {
+        e.preventDefault();
 
         const prevScale = scaleRef.current;
 
@@ -140,53 +156,63 @@ function Lightbox({
         const step = delta > 0 ? 0.10 : -0.10; // tweak: smaller = smoother
         const nextScale = clamp(Number((prevScale + step).toFixed(2)), 1, 3);
 
-        // Cursor position inside the viewport element
-        const rect = el.getBoundingClientRect();
-        const cx = e.clientX - rect.left;
-        const cy = e.clientY - rect.top;
+        zoomAtPoint(e.clientX, e.clientY, nextScale, prevScale);
+    }, [zoomAtPoint]);
 
-        // Convert to coords relative to center
-        const px = cx - rect.width / 2;
-        const py = cy - rect.height / 2;
+    const startPinch = useCallback(() => {
+        const points = Array.from(pointers.current.values());
+        if (points.length < 2) return;
 
-        // Pan adjustment so the point under cursor stays fixed:
-        // pan' = pan + p * (1 - next/prev)
-        const k = 1 - nextScale / prevScale;
-
-        setPan((p) => {
-            // If zooming out to 1, hard center
-            if (nextScale <= 1) return { x: 0, y: 0 };
-
-            // Otherwise, apply anchored pan shift
-            const nx = p.x + px * k;
-            const ny = p.y + py * k;
-
-            // Optional: mild damping when zooming out (prevents drift)
-            if (nextScale < prevScale) {
-                return { x: nx * 0.95, y: ny * 0.95 };
-            }
-
-            return { x: nx, y: ny };
-        });
-
-        setScale(nextScale);
+        const [a, b] = points;
+        pinchStartDistance.current = Math.hypot(b.x - a.x, b.y - a.y);
+        pinchStartScale.current = scaleRef.current;
+        dragging.current = false;
     }, []);
 
     const onPointerDown = useCallback(
         (e: React.PointerEvent) => {
+            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+
+            if (e.pointerType === "touch") {
+                pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                if (pointers.current.size === 2) {
+                    startPinch();
+                }
+                e.preventDefault();
+                return;
+            }
+
             if (scale <= 1) return;
 
             dragging.current = true;
             last.current = { x: e.clientX, y: e.clientY };
 
-            // Capture so we keep getting move events even if cursor leaves the area.
-            (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
             e.preventDefault();
         },
-        [scale]
+        [scale, startPinch]
     );
 
     const onPointerMove = useCallback((e: React.PointerEvent) => {
+        if (pointers.current.has(e.pointerId)) {
+            pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+            if (pointers.current.size >= 2) {
+                const points = Array.from(pointers.current.values());
+                const [a, b] = points;
+                const distance = Math.hypot(b.x - a.x, b.y - a.y);
+                if (!pinchStartDistance.current) return;
+
+                const nextScale = clamp(Number((pinchStartScale.current * (distance / pinchStartDistance.current)).toFixed(2)), 1, 3);
+                const midX = (a.x + b.x) / 2;
+                const midY = (a.y + b.y) / 2;
+                const prevScale = scaleRef.current;
+
+                zoomAtPoint(midX, midY, nextScale, prevScale);
+                e.preventDefault();
+                return;
+            }
+        }
+
         if (!dragging.current) return;
 
         const dx = e.clientX - last.current.x;
@@ -196,9 +222,13 @@ function Lightbox({
 
         setPan((p) => ({ x: p.x + dx, y: p.y + dy }));
         e.preventDefault();
-    }, []);
+    }, [zoomAtPoint]);
 
     const onPointerUp = useCallback((e: React.PointerEvent) => {
+        pointers.current.delete(e.pointerId);
+        if (pointers.current.size < 2) {
+            pinchStartDistance.current = 0;
+        }
         dragging.current = false;
         try {
             (e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
@@ -206,6 +236,8 @@ function Lightbox({
     }, []);
 
     const onPointerCancel = useCallback(() => {
+        pointers.current.clear();
+        pinchStartDistance.current = 0;
         dragging.current = false;
     }, []);
 
@@ -223,7 +255,7 @@ function Lightbox({
 
     return createPortal(
         <div
-            className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 p-3 sm:p-6"
+            className="fixed inset-0 z-[9999] flex items-center justify-center bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.1),rgba(0,0,0,0.95)_48%)] p-3 sm:p-6"
             role="dialog"
             aria-modal="true"
             aria-label="Image lightbox"
@@ -236,7 +268,7 @@ function Lightbox({
                     type="button"
                     onClick={onClose}
                     aria-label="Close"
-                    className="absolute right-2 top-2 z-10 rounded-full bg-white/10 px-3 py-2 text-white backdrop-blur hover:bg-white/20"
+                    className="absolute right-3 top-3 z-20 rounded-full border border-white/25 bg-black/45 px-3 py-2 text-white shadow-lg backdrop-blur transition hover:bg-black/65"
                 >
                     ✕
                 </button>
@@ -245,7 +277,7 @@ function Lightbox({
                     type="button"
                     onClick={prev}
                     aria-label="Previous image"
-                    className="absolute left-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/10 px-3 py-2 text-white backdrop-blur hover:bg-white/20"
+                    className="absolute left-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/20 bg-black/45 px-3 py-2 text-white shadow-lg backdrop-blur transition hover:bg-black/60"
                 >
                     ‹
                 </button>
@@ -253,16 +285,16 @@ function Lightbox({
                     type="button"
                     onClick={next}
                     aria-label="Next image"
-                    className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-full bg-white/10 px-3 py-2 text-white backdrop-blur hover:bg-white/20"
+                    className="absolute right-3 top-1/2 z-20 -translate-y-1/2 rounded-full border border-white/20 bg-black/45 px-3 py-2 text-white shadow-lg backdrop-blur transition hover:bg-black/60"
                 >
                     ›
                 </button>
 
-                <div className="overflow-hidden rounded-2xl border border-white/10 bg-black">
+                <div className="overflow-hidden rounded-3xl border border-white/20 bg-[#0f1118] shadow-[0_25px_100px_rgba(0,0,0,0.75)]">
                     {/* IMPORTANT: this region clips the zoomed image so it won’t overlap the footer */}
                     <div
                         className={[
-                            "relative h-[70vh] w-full overflow-hidden",
+                            "relative h-[70vh] w-full overflow-hidden bg-gradient-to-b from-[#111827] to-black",
                             "touch-none select-none",
                             scale > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in",
                         ].join(" ")}
@@ -300,32 +332,35 @@ function Lightbox({
                         </div>
 
                         <div className="flex items-center gap-2">
+                            <div className="rounded-full border border-white/20 bg-white/5 px-2 py-1 text-[11px] text-white/80">
+                                {Math.round(scale * 100)}%
+                            </div>
                             <button
                                 type="button"
                                 onClick={() => setScaleSafe(scale - 0.2)}
-                                className="rounded-full bg-white/10 px-3 py-1.5 text-white hover:bg-white/20"
+                                className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-white transition hover:bg-white/20"
                             >
                                 −
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setScaleSafe(scale + 0.2)}
-                                className="rounded-full bg-white/10 px-3 py-1.5 text-white hover:bg-white/20"
+                                className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-white transition hover:bg-white/20"
                             >
                                 +
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setScaleSafe(1)}
-                                className="rounded-full bg-white/10 px-3 py-1.5 text-white hover:bg-white/20"
+                                className="rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-white transition hover:bg-white/20"
                             >
                                 Reset
                             </button>
                         </div>
 
-                        {/* <div className="hidden sm:block">
-                            Scroll to zoom, drag to pan, double-click to toggle zoom
-                        </div> */}
+                        <div className="hidden sm:block text-white/50">
+                            Pinch/scroll to zoom • drag to pan • double-click to toggle
+                        </div>
                     </div>
                 </div>
             </div>
