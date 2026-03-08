@@ -122,7 +122,7 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                     </h1>
 
                     {displaySubtitle ? (
-                        <div className="mt-1 text-sm font-medium 0">
+                        <div className="mt-1 text-xs font-semibold uppercase text-black/40">
                             {displaySubtitle}
                         </div>
                     ) : null}
@@ -168,9 +168,6 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                                 leadTime={product.leadTime?.value ?? null}
                                 options={product.options}
                                 variants={product.variants.nodes}
-                                includes={product.includes}
-                                returnWindow={product.returnWindow}
-                                quickCompatibility={product.quickCompatibility}
                             />
                             <div className="mt-4 mb-4 grid gap-1 border-t border-black/10 pt-3 pl-2 text-xs text-black/50">
                                 {product.shippingSummary?.value ? <div>✓ {product.shippingSummary.value}</div> : null}
@@ -237,9 +234,6 @@ export default async function ProductPage(props: { params: Promise<{ handle: str
                                     leadTime={product.leadTime?.value ?? null}
                                     options={product.options}
                                     variants={product.variants.nodes}
-                                    includes={product.includes}
-                                    returnWindow={product.returnWindow}
-                                    quickCompatibility={product.quickCompatibility}
                                 />
                             </div>
 

@@ -16,18 +16,12 @@ export default function PurchasePanel({
     variants,
     options,
     madeToOrder,
-    leadTime,
-    includes,
-    returnWindow,
-    quickCompatibility
+    leadTime
 }: {
     variants: ShopifyProductVariant[];
     options: ShopifyOption[];
     madeToOrder: boolean;
-    leadTime: string | null;
-    includes: ShopifyMetafieldValue;
-    returnWindow: ShopifyMetafieldValue;
-    quickCompatibility: ShopifyMetafieldValue;
+    leadTime: string | null
 }) {
     const [variantId, setVariantId] = useState(
         variants.find(v => v.availableForSale && (madeToOrder || (v.quantityAvailable ?? 1) > 0))?.id
@@ -115,15 +109,6 @@ export default function PurchasePanel({
 
     return (
         <div>
-            {/* PRICE BLOCK */}
-            {/* {selectedVariant ? (
-                <div className="space-y-1">
-                    <div className="text-3xl font-semibold tracking-tight text-black">
-                        {formatMoney(selectedVariant.price.amount, selectedVariant.price.currencyCode)}
-                    </div>
-                </div>
-            ) : null} */}
-
             {/* CHOOSE BLOCK */}
             {variants.length > 1 && optionLabel ? (
                 <div className="mt-4 space-y-2">
@@ -132,7 +117,7 @@ export default function PurchasePanel({
                     </label>
 
                     <select
-                        className="h-11 w-full rounded-xl border border-black/25 bg-white px-3 text-sm text-black outline-none hover:bg-black/5 focus:ring-2 focus:ring-black/10 disabled:opacity-50"
+                        className="h-11 w-full rounded-lg border border-black/25 bg-white px-3 text-sm text-black outline-none hover:bg-black/5 focus:ring-2 focus:ring-black/10 disabled:opacity-50"
                         value={variantId}
                         onChange={(e) => setVariantId(e.target.value)}
                         disabled={loading || variants.length <= 1}
@@ -154,29 +139,15 @@ export default function PurchasePanel({
                 </div>
             ) : null}
 
-            {/* {
-                quickCompatibility?.value ? (
-                    <div className="text-xs text-black/30 mt-3">{quickCompatibility.value}</div>
-                ) : null
-            } */}
-
             {/* ACTION BLOCK */}
             <div className="mt-4 space-y-2">
                 <button
-                    className="h-11 w-full rounded-xl border border-black/10 bg-black px-4 text-sm font-medium text-white hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="h-11 w-full rounded-lg border border-black/10 bg-black px-4 text-sm font-medium text-white hover:bg-black/90 disabled:cursor-not-allowed disabled:opacity-60"
                     onClick={onAdd}
                     disabled={loading || !canAdd}
                 >
                     {loading ? "Adding..." : "Add to cart"}
                 </button>
-
-                {/* {includes?.value ? (
-                    <ul className="flex flex-col gap-1 text-xs text-black/60 !mt-5">
-                        In the box: {includes.value.split(', ').map(item => {
-                            return (<li key={item} className="ml-2">• {item}</li>)
-                        })}
-                    </ul>
-                ) : null} */}
 
                 {status ? (
                     <div className="text-xs text-black/60">{status}</div>

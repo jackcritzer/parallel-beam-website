@@ -42,17 +42,17 @@ export default async function HomePage() {
 		"";
 
 	return (
-		<div className="space-y-14">
+		<div className="space-y-14 px-3 py-4 lg:p-0">
 			{/* HERO */}
-			<section className="grid gap-8 lg:grid-cols-2 lg:items-center">
-				<div>
-					<h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-black">
-						Precision tools and small-batch shop projects.
+			<section className="grid gap-6 lg:gap-8 lg:grid-cols-2 lg:items-center">
+				<div className="px-3 py-2">
+					<h1 className="text-3xl lg:text-4xl sm:text-5xl font-semibold tracking-tight text-black">
+						Tools we built to solve real shop problems.
 					</h1>
 
-					<p className="mt-4 text-lg text-black/70 leading-relaxed">
-						Parallel Beam designs and builds CNC fixtures, engineered tools, and precision-crafted shop items.
-						Built for real use. Clear lead times. Direct support.
+					<p className="mt-6 text-m lg:text-m text-black/70 leading-normal lg:leading-normal max-w-[60-ch]">
+						Parallel Beam designs and builds CNC fixtures, engineered tools, and small-run shop products.
+						Designed, prototyped, and built in our shop.
 					</p>
 
 					<div className="mt-6 flex flex-wrap gap-3">
@@ -62,19 +62,12 @@ export default async function HomePage() {
 						>
 							Shop products
 						</Link>
-
-						<Link
-							href="/support"
-							className="inline-flex items-center justify-center rounded-full border border-black/10 bg-white px-5 py-2 text-sm font-medium text-black hover:bg-black/5"
-						>
-							Support
-						</Link>
 					</div>
 
-					<div className="mt-6 grid gap-2 text-sm text-black/60">
-						<div>• Designed for shop workflow</div>
-						<div>• Made-to-order options</div>
-						<div>• Small-run projects when we have capacity</div>
+					<div className="mt-6 grid gap-1 text-sm text-black/60">
+						<div>• Designed and built in-house </div>
+						<div>• Tools for CNC workflows </div>
+						<div>• Small-run experimental projects</div>
 					</div>
 				</div>
 
@@ -121,7 +114,7 @@ export default async function HomePage() {
 			<section className="rounded-3xl border border-black/10 bg-white/70 p-6 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">
 				<div className="flex items-center justify-between gap-4">
 					<div>
-						<div className="text-xs font-semibold tracking-wider text-black/50">FEATURED</div>
+						<div className="text-xs font-semibold tracking-wider text-black/50 uppercase">Featured Product</div>
 						<h2 className="mt-2 text-2xl font-semibold text-black">
 							{product?.title ?? "Featured Product"}
 						</h2>
@@ -135,23 +128,23 @@ export default async function HomePage() {
 					</Link>
 				</div>
 
-				<div className="mt-6 grid gap-8 lg:grid-cols-2 lg:items-center">
+				<div className="mt-2 grid gap-8 lg:grid-cols-2 lg:items-center">
 					{/* Copy */}
 					<div>
+						{featuredCopy ? (
+							<p className="text-black/70 leading-relaxed whitespace-pre-line">
+								{featuredCopy}
+							</p>
+						) : null}
+
 						{price ? (
-							<div className="text-lg font-medium text-black">
+							<div className="text-lg font-medium text-black mt-4">
 								{formatMoney(price.amount, price.currencyCode)}
 								<span className="ml-2 text-sm text-black/50">starting</span>
 							</div>
 						) : null}
 
-						{featuredCopy ? (
-							<p className="mt-3 text-black/70 leading-relaxed whitespace-pre-line">
-								{featuredCopy}
-							</p>
-						) : null}
-
-						<div className="mt-5 grid gap-2 text-sm text-black/60">
+						<div className="mt-5 grid gap-1 text-sm text-black/60">
 							{product?.leadTime?.value ? <div>• {product.leadTime.value}</div> : <div>• Lead time shown on product page</div>}
 							{product?.shippingSummary?.value ? <div>• {product.shippingSummary.value}</div> : <div>• Shipping calculated at checkout</div>}
 							{product?.supportNote?.value ? <div>• {product.supportNote.value}</div> : <div>• Direct support for compatibility questions</div>}
@@ -175,14 +168,14 @@ export default async function HomePage() {
 
 					{/* Image */}
 					<div className="rounded-2xl border border-black/10 bg-white p-3">
-						<div className="aspect-square overflow-hidden rounded-xl bg-white">
+						<div className="overflow-hidden rounded-xl bg-white">
 							{img?.url ? (
 								<Image
 									src={img.url}
 									alt={img.altText ?? product?.title ?? "Featured product"}
-									width={900}
-									height={900}
-									className="h-full w-full object-cover"
+									width={600}
+									height={600}
+									className="object-cover"
 								/>
 							) : (
 								<div className="h-full w-full" />
@@ -209,8 +202,8 @@ export default async function HomePage() {
 				<div className="mt-6 grid gap-4 md:grid-cols-3">
 					{[
 						{ title: "CNC Fixtures", desc: "Workholding and fixtures designed for repeatability." },
-						{ title: "Engineered Tools", desc: "Shop tools built for speed, accuracy, and consistency." },
-						{ title: "Small-Run Projects", desc: "Precision-crafted items when we have capacity." },
+						{ title: "Engineered Tools", desc: "Purpose-built tools that solve real shop problems." },
+						{ title: "Small-Run Projects", desc: "Experimental designs, puzzles, and small-batch shop projects." },
 					].map((card) => (
 						<div
 							key={card.title}
@@ -231,10 +224,10 @@ export default async function HomePage() {
 
 			{/* SUPPORT / TRUST */}
 			<section className="rounded-3xl border border-black/10 bg-white/70 p-6">
-				<h2 className="text-xl font-semibold text-black">Built in-house. Supported in-house.</h2>
+				<h2 className="text-xl font-semibold text-black">Designed, built, and supported in-house</h2>
 				<div className="mt-3 grid gap-2 text-sm text-black/70">
-					<div>• Clear lead time on made-to-order products</div>
-					<div>• Practical documentation and setup guidance</div>
+					<div>• Clear lead time on made-to-order tools</div>
+					<div>• Practical setup guides and documentation</div>
 					<div>• Compatibility questions answered before purchase</div>
 				</div>
 

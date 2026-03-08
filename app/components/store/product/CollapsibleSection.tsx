@@ -35,8 +35,8 @@ export default function CollapsibleSection({
 
                 <span
                     className={[
-                        "flex h-[1.75rem] min-w-[1.75rem] items-center justify-center rounded-full border border-black/10",
-                        "bg-white text-black/50 transition-all duration-200",
+                        "flex h-[1.75rem] min-w-[1.75rem] items-center justify-center bg-transparent",
+                        "text-black/50 transition-all duration-200",
                         open ? "rotate-180 text-black/70" : "rotate-0",
                     ].join(" ")}
                     aria-hidden="true"

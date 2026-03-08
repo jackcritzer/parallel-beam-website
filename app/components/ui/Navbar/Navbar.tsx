@@ -84,14 +84,14 @@ export default function Navbar() {
         <Disclosure
             as="nav"
             className="
-        navbar
-        fixed top-0 left-0 right-0 z-50
-        h-[var(--header-h)]
-        bg-[#ffffff]
-        backdrop-blur-xl
-        border-b border-black/10
-        shadow-[0_8px_20px_rgba(0,0,0,0.12)]
-      "
+                navbar
+                fixed top-0 left-0 right-0 z-50
+                h-[var(--header-h)]
+                bg-[#ffffff]
+                backdrop-blur-xl
+                border-b border-black/10
+                shadow-[0_6px_7px_rgba(0,0,0,0.06)]
+            "
         >
             <>
                 <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 h-full">
