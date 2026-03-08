@@ -323,9 +323,9 @@ function Lightbox({
                             </button>
                         </div>
 
-                        <div className="hidden sm:block">
+                        {/* <div className="hidden sm:block">
                             Scroll to zoom, drag to pan, double-click to toggle zoom
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>

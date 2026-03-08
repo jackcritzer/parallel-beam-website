@@ -6,12 +6,15 @@ import { createPortal } from "react-dom";
 export default function StickyBuyBar({
     priceText,
     ctaLabel,
+    directAdd,
 }: {
     priceText: string;
     ctaLabel: string;
+    directAdd: boolean;
 }) {
     const [mounted, setMounted] = useState(false);
     const [show, setShow] = useState(false);
+    const [cartOpen, setCartOpen] = useState(false);
 
     useEffect(() => setMounted(true), []);
 
@@ -28,8 +31,41 @@ export default function StickyBuyBar({
         return () => obs.disconnect();
     }, []);
 
-    function goToPurchase() {
-        document.getElementById("purchase")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    useEffect(() => {
+        function checkCartState() {
+            setCartOpen(document.body.dataset.cartOpen === "true");
+        }
+
+        checkCartState();
+
+        const observer = new MutationObserver(checkCartState);
+        observer.observe(document.body, {
+            attributes: true,
+            attributeFilter: ["data-cart-open"],
+        });
+
+        return () => observer.disconnect();
+    }, []);
+
+    function onCta() {
+        if (directAdd) {
+            window.dispatchEvent(new Event("pb:quick-add"));
+            return;
+        }
+
+        const el = document.getElementById("purchase");
+        if (!el) return;
+
+        const rect = el.getBoundingClientRect();
+        const absoluteTop = window.scrollY + rect.top;
+
+        // adjust this number to taste
+        const offset = 150;
+
+        window.scrollTo({
+            top: Math.max(0, absoluteTop - offset),
+            behavior: "smooth",
+        });
     }
 
     if (!mounted) return null;
@@ -39,7 +75,7 @@ export default function StickyBuyBar({
             className={[
                 "lg:hidden fixed bottom-0 left-0 right-0 z-[99999]",
                 "transition-transform duration-200",
-                show ? "translate-y-0" : "translate-y-full",
+                show && !cartOpen ? "translate-y-0" : "translate-y-full",
             ].join(" ")}
         >
             {/* Safe area + spacing from bottom */}
@@ -54,7 +90,7 @@ export default function StickyBuyBar({
 
                             <button
                                 type="button"
-                                onClick={goToPurchase}
+                                onClick={onCta}
                                 className="ml-auto h-10 shrink-0 rounded-xl bg-black px-4 text-sm font-medium text-white hover:bg-black/90"
                             >
                                 {ctaLabel}

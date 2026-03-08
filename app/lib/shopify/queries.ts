@@ -18,6 +18,8 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
         product(handle: $handle) {
             id
             title
+            displayName: metafield(namespace: "custom", key: "display_name") { value }
+            displaySubtitle: metafield(namespace: "custom", key: "display_subtitle") { value }
             description
             handle
             images(first: 10) {
@@ -77,6 +79,7 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
             }
             shortDescription: metafield(namespace: "custom", key: "short_description") { value }
             leadTime: metafield(namespace: "custom", key: "lead_time") { value }
+            quickCompatibility: metafield(namespace: "custom", key: "quick_compatibility") { value }
             returnWindow: metafield(namespace: "custom", key: "return_window") { value }
             shippingSummary: metafield(namespace: "custom", key: "shipping_summary") { value }
             supportNote: metafield(namespace: "custom", key: "support_note") { value }
@@ -84,6 +87,16 @@ export const PRODUCT_BY_HANDLE = /* GraphQL */ `
             madeToOrder: metafield(namespace: "custom", key: "made_to_order") { value }
             includes: metafield(namespace: "custom", key: "includes") { value }
             seo { title description }
+            userManual: metafield(namespace: "custom", key: "user_manual") {
+                reference {
+                    __typename
+                    ... on GenericFile {
+                        url
+                        alt
+                        mimeType
+                    }
+                }
+            }
         }
     }
 `;
@@ -124,10 +137,14 @@ export const CART_LINES_ADD = /* GraphQL */ `
                             ... on ProductVariant {
                                 id
                                 title
+                                displayName: metafield(namespace: "custom", key: "display_name") { value }
+                                displaySubtitle: metafield(namespace: "custom", key: "display_subtitle") { value }
                                 availableForSale
                                 quantityAvailable
                                 product {
                                     title
+                                    displayName: metafield(namespace: "custom", key: "display_name") { value }
+                                    displaySubtitle: metafield(namespace: "custom", key: "display_subtitle") { value }
                                     handle
                                     madeToOrder: metafield(namespace: "custom", key: "made_to_order") {
                                         value
@@ -171,6 +188,8 @@ export const CART_GET = /* GraphQL */ `
                             quantityAvailable
                             product {
                                 title
+                                displayName: metafield(namespace: "custom", key: "display_name") { value }
+                                displaySubtitle: metafield(namespace: "custom", key: "display_subtitle") { value }
                                 handle
                                 madeToOrder: metafield(namespace: "custom", key: "made_to_order") {
                                     value
@@ -214,6 +233,8 @@ export const CART_LINES_UPDATE = /* GraphQL */ `
                                 quantityAvailable
                                 product {
                                     title
+                                    displayName: metafield(namespace: "custom", key: "display_name") { value }
+                                    displaySubtitle: metafield(namespace: "custom", key: "display_subtitle") { value }
                                     handle
                                     madeToOrder: metafield(namespace: "custom", key: "made_to_order") {
                                         value
@@ -262,6 +283,8 @@ export const CART_LINES_REMOVE = /* GraphQL */ `
                                 quantityAvailable
                                 product {
                                     title
+                                    displayName: metafield(namespace: "custom", key: "display_name") { value }
+                                    displaySubtitle: metafield(namespace: "custom", key: "display_subtitle") { value }
                                     handle
                                     madeToOrder: metafield(namespace: "custom", key: "made_to_order") {
                                         value

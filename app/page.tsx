@@ -97,7 +97,7 @@ export default async function HomePage() {
 			</section>
 
 			{/* HOW IT WORKS (tight + technical) */}
-			<section className="rounded-3xl border border-black/10 bg-white/70 p-6">
+			{/* <section className="rounded-3xl border border-black/10 bg-white/70 p-6">
 				<div className="grid gap-3 sm:grid-cols-3 text-sm text-black/70">
 					<div className="rounded-2xl border border-black/10 bg-white/60 p-4">
 						<div className="text-xs font-semibold tracking-wider text-black/50">01</div>
@@ -115,7 +115,7 @@ export default async function HomePage() {
 						<div className="mt-1">Tracking provided at fulfillment.</div>
 					</div>
 				</div>
-			</section>
+			</section> */}
 
 			{/* FEATURED PRODUCT */}
 			<section className="rounded-3xl border border-black/10 bg-white/70 p-6 shadow-[0_20px_40px_rgba(0,0,0,0.08)]">

@@ -1,5 +1,5 @@
-// components/product/ProductSections.tsx
 import type { PdpSection, SpecRow } from "@/lib/shopify/pdp";
+import CollapsibleSection from "@/app/components/store/product/CollapsibleSection";
 
 function isNonEmptyString(v: unknown): v is string {
     return typeof v === "string" && v.trim().length > 0;
@@ -53,7 +53,7 @@ function renderRichText(value: unknown) {
 
 function SurfaceCard({ title, children }: { title: string; children: React.ReactNode }) {
     return (
-        <section className="mt-8 rounded-2xl border border-black/10 bg-white/70 backdrop-blur px-5 py-4">
+        <section className="mt-6 rounded-2xl border border-black/10 bg-white/70 backdrop-blur px-4 py-3 lg:px-5 lg:py-4">
             <h2 className="text-sm font-semibold tracking-tight">{title}</h2>
             <div className="mt-3">{children}</div>
         </section>
@@ -74,18 +74,23 @@ function SpecTable({ rows }: { rows: SpecRow[] }) {
     const groups = groupSpecRows(rows);
 
     return (
-        <div className="space-y-6">
+        <div className="space-y-5 lg:space-y-6">
             {groups.map(([group, groupRows]) => (
                 <div key={group}>
                     <div className="text-xs uppercase tracking-wide opacity-60">{group}</div>
 
                     <div className="mt-2 divide-y divide-black/5 rounded-xl border border-black/5 bg-white/60">
                         {groupRows.map((r) => (
-                            <div key={`${group}-${r.label}-${r.value}`} className="grid grid-cols-1 sm:grid-cols-[220px_1fr] gap-2 px-4 py-3">
-                                <div className="text-sm opacity-70">{r.label}</div>
+                            <div
+                                key={`${group}-${r.label}-${r.value}`}
+                                className="grid grid-cols-1 gap-2 px-3 py-3 lg:px-4 lg:py-3 sm:grid-cols-[220px_1fr]"
+                            >
+                                <div className="text-xs lg:text-sm opacity-70">{r.label}</div>
                                 <div className="text-sm">
                                     <div className="opacity-90">{r.value}</div>
-                                    {isNonEmptyString(r.note) && <div className="mt-1 text-xs opacity-60">{r.note}</div>}
+                                    {isNonEmptyString(r.note) && (
+                                        <div className="mt-1 text-xs opacity-60">{r.note}</div>
+                                    )}
                                 </div>
                             </div>
                         ))}
@@ -96,37 +101,129 @@ function SpecTable({ rows }: { rows: SpecRow[] }) {
     );
 }
 
-export function ProductSections({ sections }: { sections: PdpSection[] }) {
+function renderFaqBullets(bullets: string[]) {
+    return (
+        <div className="space-y-4">
+            {bullets.map((item) => {
+                const qIndex = item.indexOf("?");
+                const hasQuestion = qIndex !== -1;
+
+                if (!hasQuestion) {
+                    return (
+                        <div
+                            key={item}
+                            className="border-l-2 border-black/15 pl-4 text-sm leading-6 text-black/80"
+                        >
+                            {item}
+                        </div>
+                    );
+                }
+
+                const question = item.slice(0, qIndex + 1).trim();
+                const answer = item.slice(qIndex + 1).trim();
+
+                return (
+                    <div
+                        key={item}
+                        className="border-l-2 border-black/15 pl-4 py-1"
+                    >
+                        <div className="text-sm font-semibold text-black">
+                            {question}
+                        </div>
+                        {answer ? (
+                            <div className="mt-1 text-sm leading-6 text-black/70">
+                                {answer}
+                            </div>
+                        ) : null}
+                    </div>
+                );
+            })}
+        </div>
+    );
+}
+
+function renderSectionContent(
+    s: PdpSection,
+    userManualUrl: string | null
+) {
+    const normalizedTitle = s.title.trim().toLowerCase();
+    const isFaq = normalizedTitle === "faq";
+    const isInstallation = normalizedTitle === "installation";
+
+    let content: React.ReactNode;
+
+    if (s.variant === "bullets" && s.bullets?.length) {
+        if (isFaq) {
+            content = renderFaqBullets(s.bullets);
+        } else {
+            content = (
+                <ul className="pl-0 space-y-1 text-sm leading-6 opacity-90">
+                    {s.bullets.map((b) => (
+                        <li key={b}>✓ {b}</li>
+                    ))}
+                </ul>
+            );
+        }
+    } else if (s.variant === "spec_table" && s.specRows?.length) {
+        content = <SpecTable rows={s.specRows} />;
+    } else {
+        content = renderRichText(s.body);
+    }
+
+    return (
+        <>
+            {content}
+
+            {isInstallation && userManualUrl ? (
+                <div className="mt-4 border-t border-black/5 pt-4">
+                    <div className="text-sm text-black/70">
+                        Need more detail?
+                    </div>
+                    <a
+                        href={userManualUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="mt-1 inline-flex items-center gap-2 text-sm font-medium text-black underline underline-offset-4"
+                    >
+                        Download the User Manual (PDF)
+                    </a>
+                </div>
+            ) : null}
+        </>
+    );
+}
+
+function isAlwaysOpenSection(title: string) {
+    const normalized = title.trim().toLowerCase();
+    return normalized === "why vector works" || normalized === "specifications";
+}
+
+export function ProductSections({
+    sections,
+    userManualUrl = null,
+}: {
+    sections: PdpSection[];
+    userManualUrl?: string | null;
+}) {
     if (!sections.length) return null;
 
     return (
         <div className="w-full">
             {sections.map((s) => {
-                if (s.variant === "bullets" && s.bullets?.length) {
+                const content = renderSectionContent(s, userManualUrl);
+
+                if (isAlwaysOpenSection(s.title)) {
                     return (
                         <SurfaceCard key={s.id} title={s.title}>
-                            <ul className="list-disc pl-5 space-y-1 text-sm leading-6 opacity-90">
-                                {s.bullets.map((b) => (
-                                    <li key={b}>{b}</li>
-                                ))}
-                            </ul>
+                            {content}
                         </SurfaceCard>
                     );
                 }
 
-                if (s.variant === "spec_table" && s.specRows?.length) {
-                    return (
-                        <SurfaceCard key={s.id} title={s.title}>
-                            <SpecTable rows={s.specRows} />
-                        </SurfaceCard>
-                    );
-                }
-
-                // default: text
                 return (
-                    <SurfaceCard key={s.id} title={s.title}>
-                        {renderRichText(s.body)}
-                    </SurfaceCard>
+                    <CollapsibleSection key={s.id} title={s.title}>
+                        {content}
+                    </CollapsibleSection>
                 );
             })}
         </div>

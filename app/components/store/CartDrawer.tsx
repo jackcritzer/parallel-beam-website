@@ -145,6 +145,14 @@ export default function CartDrawer() {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [open]);
 
+    useEffect(() => {
+        document.body.dataset.cartOpen = open ? "true" : "false";
+
+        return () => {
+            delete document.body.dataset.cartOpen;
+        };
+    }, [open]);
+
     const hasLines = !!cart?.lines?.nodes?.length;
 
     const totalLabel = useMemo(() => {

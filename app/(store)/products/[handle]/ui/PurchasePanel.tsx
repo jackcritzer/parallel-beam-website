@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { formatMoney } from "@/lib/utils/money";
 import { openCartDrawer } from "@/lib/ui/cartDrawer";
 import type { ShopifyMetafieldValue, ShopifyProductVariant } from "@/lib/shopify/types";
@@ -18,7 +18,8 @@ export default function PurchasePanel({
     madeToOrder,
     leadTime,
     includes,
-    returnWindow
+    returnWindow,
+    quickCompatibility
 }: {
     variants: ShopifyProductVariant[];
     options: ShopifyOption[];
@@ -26,6 +27,7 @@ export default function PurchasePanel({
     leadTime: string | null;
     includes: ShopifyMetafieldValue;
     returnWindow: ShopifyMetafieldValue;
+    quickCompatibility: ShopifyMetafieldValue;
 }) {
     const [variantId, setVariantId] = useState(
         variants.find(v => v.availableForSale && (madeToOrder || (v.quantityAvailable ?? 1) > 0))?.id
@@ -65,9 +67,10 @@ export default function PurchasePanel({
         return v.title;
     }
 
-    async function onAdd() {
+    const onAdd = useCallback(async () => {
         setLoading(true);
         setStatus(null);
+
         try {
             const res = await fetch("/api/shopify/cart/add", {
                 method: "POST",
@@ -83,24 +86,43 @@ export default function PurchasePanel({
             openCartDrawer();
             window.dispatchEvent(new Event("pb:cart-updated"));
         } catch (e: any) {
-            console.log(e.message)
+            console.log(e.message);
             setStatus(e.message || "Failed");
         } finally {
             setLoading(false);
         }
-    }
+    }, [variantId]);
+
+    useEffect(() => {
+        function onQuickAdd() {
+            const hasMultipleVariants = variants.length > 1;
+            const hasMeaningful =
+                (options ?? []).some((o) => {
+                    const n = (o.name ?? "").trim().toLowerCase();
+                    return n !== "title" && n !== "default title";
+                }) && hasMultipleVariants;
+
+            if (hasMeaningful) return;
+
+            if (!loading && canAdd) {
+                void onAdd();
+            }
+        }
+
+        window.addEventListener("pb:quick-add", onQuickAdd);
+        return () => window.removeEventListener("pb:quick-add", onQuickAdd);
+    }, [variants.length, options, loading, canAdd, onAdd]);
 
     return (
         <div>
             {/* PRICE BLOCK */}
-            {selectedVariant ? (
+            {/* {selectedVariant ? (
                 <div className="space-y-1">
                     <div className="text-3xl font-semibold tracking-tight text-black">
                         {formatMoney(selectedVariant.price.amount, selectedVariant.price.currencyCode)}
                     </div>
-                    {/* <div className="text-xs text-black/50">{stockLine}</div> */}
                 </div>
-            ) : null}
+            ) : null} */}
 
             {/* CHOOSE BLOCK */}
             {variants.length > 1 && optionLabel ? (
@@ -132,6 +154,12 @@ export default function PurchasePanel({
                 </div>
             ) : null}
 
+            {/* {
+                quickCompatibility?.value ? (
+                    <div className="text-xs text-black/30 mt-3">{quickCompatibility.value}</div>
+                ) : null
+            } */}
+
             {/* ACTION BLOCK */}
             <div className="mt-4 space-y-2">
                 <button
@@ -142,11 +170,13 @@ export default function PurchasePanel({
                     {loading ? "Adding..." : "Add to cart"}
                 </button>
 
-                {includes?.value ? (
-                    <div className="text-xs text-black/60 mt-3">
-                        In the box: {includes.value}
-                    </div>
-                ) : null}
+                {/* {includes?.value ? (
+                    <ul className="flex flex-col gap-1 text-xs text-black/60 !mt-5">
+                        In the box: {includes.value.split(', ').map(item => {
+                            return (<li key={item} className="ml-2">• {item}</li>)
+                        })}
+                    </ul>
+                ) : null} */}
 
                 {status ? (
                     <div className="text-xs text-black/60">{status}</div>

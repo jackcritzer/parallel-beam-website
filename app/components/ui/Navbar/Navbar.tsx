@@ -87,7 +87,7 @@ export default function Navbar() {
         navbar
         fixed top-0 left-0 right-0 z-50
         h-[var(--header-h)]
-        bg-[#ffffffc9]
+        bg-[#ffffff]
         backdrop-blur-xl
         border-b border-black/10
         shadow-[0_8px_20px_rgba(0,0,0,0.12)]
@@ -105,7 +105,7 @@ export default function Navbar() {
                                     width={300}
                                     height={100}
                                     priority
-                                    className="h-8 w-auto sm:h-10 lg:h-12"
+                                    className="h-9 w-auto sm:h-10 lg:h-12"
                                 />
                             </Link>
                         </div>
