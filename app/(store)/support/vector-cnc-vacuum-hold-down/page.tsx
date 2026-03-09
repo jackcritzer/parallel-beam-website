@@ -1,4 +1,4 @@
-// app/(store)/support/vacuum-pressure-foot/page.tsx
+// app/(store)/support/vector-cnc-vacuum-hold-down/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
 import { basicMetadata } from "@/lib/seo";

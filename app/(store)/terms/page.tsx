@@ -31,7 +31,7 @@ export default function SupportPage() {
 
                         <div className="mt-4 grid gap-3">
                             <Link
-                                href="/support/vacuum-hold-down-system"
+                                href="/support/vector-cnc-vacuum-hold-down"
                                 className="group rounded-xl border border-black/10 bg-white px-4 py-3 hover:bg-black/5"
                             >
                                 <div className="flex items-center justify-between gap-4">

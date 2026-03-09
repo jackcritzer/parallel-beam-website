@@ -24,7 +24,7 @@ type FeaturedProductResp = {
 };
 
 export default async function ShopPage() {
-    const featuredHandle = "vacuum-hold-down-system";
+    const featuredHandle = process.env.FEATURED_PRODUCT_URL;
 
     const [featuredRes, listRes] = await Promise.all([
         shopifyFetch<FeaturedProductResp>({

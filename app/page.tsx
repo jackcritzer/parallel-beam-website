@@ -23,7 +23,7 @@ type FeaturedProductQuery = {
 };
 
 export default async function HomePage() {
-	const handle = "vacuum-hold-down-system";
+	const handle = process.env.FEATURED_PRODUCT_URL;
 
 	const data = await shopifyFetch<FeaturedProductQuery>({
 		query: PRODUCT_FEATURED_BY_HANDLE,
