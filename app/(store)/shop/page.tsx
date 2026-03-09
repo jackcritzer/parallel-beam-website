@@ -52,7 +52,7 @@ export default async function ShopPage() {
     return (
         <Container>
             <div className="flex w-full gap-4">
-                <div>
+                <div className="px-2 py-2">
                     <h1 className="text-3xl font-semibold text-black">Shop</h1>
                     <p className="mt-2 text-black/70">CNC fixtures, engineered tools, and precision-crafted shop projects.</p>
                 </div>
@@ -60,10 +60,10 @@ export default async function ShopPage() {
 
             {/* Featured */}
             {featured ? (
-                <div className="mt-8 rounded-3xl border border-black/10 bg-white/80 p-5 shadow-[0_20px_40px_rgba(0,0,0,0.08)] sm:p-8">
+                <div className="mt-4 lg:mt-8 rounded-3xl border border-black/10 bg-white/80 p-5 shadow-[0_20px_40px_rgba(0,0,0,0.08)] sm:p-8">
+                    <div className="text-[11px] font-medium tracking-wider text-black/40">Featured Product</div>
                     <div className="grid gap-6 lg:grid-cols-2 lg:items-center">
                         <div>
-                            {/* <div className="text-xs tracking-widest text-black/50">FEATURED</div> */}
                             <h2 className="mt-2 text-3xl font-semibold text-black">{featured.title}</h2>
 
                             {featuredCopy ? (
@@ -106,12 +106,12 @@ export default async function ShopPage() {
                 </div>
             ) : null}
 
-            <h2 className="mt-14 text-sm font-semibold tracking-tight text-black/70 w-full">
+            <h2 className="mt-10 lg:mt-12 text-sm font-semibold tracking-tight text-black/70 w-full pl-2">
                 All Products
             </h2>
 
             {/* Grid */}
-            <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-4 lg:mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {products.map((p) => {
                     const price = p.priceRange.minVariantPrice;
                     const subtitle = p.cardSubtitle?.value || p.shortDescription?.value || "";

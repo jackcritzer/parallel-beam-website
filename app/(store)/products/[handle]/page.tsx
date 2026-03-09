@@ -2,12 +2,12 @@
 import { shopifyFetch } from "@/lib/shopify/client";
 import { PRODUCT_BY_HANDLE } from "@/lib/shopify/queries";
 import Container from "@/app/components/ui/Container";
-import ProductMediaCarousel from "@/app/components/store/ProductMediaCarousel";
+import ProductMediaCarousel from "@/app/components/store/product/ProductMediaCarousel";
 import { formatMoney } from "@/lib/utils/money";
 import { normalizePdpSections } from "@/lib/shopify/pdp";
 import { ProductSections } from "@/app/components/store/product/ProductSections";
 import PurchasePanel from "./ui/PurchasePanel";
-import StickyBuyBar from "@/app/components/store/StickyBuyBar";
+import StickyBuyBar from "@/app/components/store/product/StickyBuyBar";
 import type {
     ShopifyImage,
     ShopifyProductVariant,

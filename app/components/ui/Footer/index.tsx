@@ -10,10 +10,11 @@ export default function Footer() {
                     <div className="lg:col-span-5">
                         <div className="text-lg font-semibold text-black">Parallel Beam</div>
                         <p className="mt-2 text-sm text-black/70 max-w-md">
-                            CNC fixtures, engineered tools, and small-batch shop projects. Built for real use with clear lead times.
+                            CNC fixtures, engineered tools, and small-run shop projects.
+                            Designed, prototyped, and built in our shop.
                         </p>
 
-                        <div className="mt-4 text-sm text-black/60">
+                        <div className="mt-4 text-xs text-black/50">
                             © {new Date().getFullYear()} Parallel Beam LLC
                         </div>
                     </div>
@@ -61,7 +62,7 @@ export default function Footer() {
                             </li>
                         </ul>
 
-                        <div className="mt-5 text-xs text-black/50">
+                        <div className="mt-5 text-xs text-black/40">
                             Secure checkout powered by Shopify.
                         </div>
                     </div>

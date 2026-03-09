@@ -4,6 +4,7 @@ import React, { ReactNode, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
+import Image from "next/image";
 
 interface DrawerProps {
     children: ReactNode;
@@ -14,10 +15,8 @@ interface DrawerProps {
 export default function Drawer({ children, isOpen, setIsOpen }: DrawerProps) {
     const [mounted, setMounted] = useState(false);
 
-    // Ensure we only portal on client
     useEffect(() => setMounted(true), []);
 
-    // Close on Escape
     useEffect(() => {
         function onKeyDown(e: KeyboardEvent) {
             if (e.key === "Escape") setIsOpen(false);
@@ -26,7 +25,6 @@ export default function Drawer({ children, isOpen, setIsOpen }: DrawerProps) {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [isOpen, setIsOpen]);
 
-    // Prevent background scroll when open
     useEffect(() => {
         if (!isOpen) return;
         const prev = document.body.style.overflow;
@@ -48,15 +46,22 @@ export default function Drawer({ children, isOpen, setIsOpen }: DrawerProps) {
             />
 
             {/* Sheet */}
-            <aside className="absolute left-0 top-0 h-full w-80 max-w-[85vw] bg-white shadow-2xl">
+            <aside className="absolute right-0 top-0 h-full w-[22rem] max-w-[88vw] bg-white shadow-2xl border-l border-black/10">
                 <div className="flex h-full flex-col">
-                    <header className="flex items-center gap-3 border-b border-black/10 px-4 py-3">
+                    <header className="flex items-center gap-3 border-b border-black/10 px-4 py-4">
                         <Link
                             href="/"
-                            className="text-lg font-semibold text-black"
+                            aria-label="Parallel Beam Home"
+                            className="flex items-center"
                             onClick={() => setIsOpen(false)}
                         >
-                            Parallel Beam
+                            <Image
+                                src="/images/brand/LogoWithTextBlack.svg"
+                                alt="Parallel Beam"
+                                width={220}
+                                height={72}
+                                className="h-8 w-auto"
+                            />
                         </Link>
 
                         <button
@@ -69,7 +74,9 @@ export default function Drawer({ children, isOpen, setIsOpen }: DrawerProps) {
                         </button>
                     </header>
 
-                    <div className="flex-1 overflow-y-auto px-4 py-4">{children}</div>
+                    <div className="flex-1 overflow-y-auto px-4 py-5">
+                        {children}
+                    </div>
                 </div>
             </aside>
         </div>

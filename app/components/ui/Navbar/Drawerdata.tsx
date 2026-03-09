@@ -3,65 +3,131 @@
 import React, { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { openCartDrawer } from "@/lib/ui/cartDrawer";
 
-type NavItem = { name: string; href: string };
+type NavItem = {
+    label: string;
+    href: string;
+    match?: "exact" | "startsWith";
+};
 
-function classNames(...classes: string[]) {
-    return classes.filter(Boolean).join(" ");
+function isActive(pathname: string, item: NavItem) {
+    if (item.match === "startsWith") return pathname.startsWith(item.href);
+    return pathname === item.href;
 }
 
-export default function Drawerdata() {
+function itemClass(active: boolean) {
+    return [
+        "flex items-center justify-between rounded-xl px-3 py-3 text-base font-medium transition",
+        active ? "bg-black/[0.04] text-black" : "text-black/75 hover:bg-black/[0.04] hover:text-black",
+    ].join(" ");
+}
+
+export default function Drawerdata({
+    cartQty,
+    onClose,
+}: {
+    cartQty: number;
+    onClose: () => void;
+}) {
     const pathname = usePathname();
 
-    // If not on home page, anchors must be prefixed with "/"
-    const homePrefix = pathname === "/" ? "" : "/";
-
-    const navigation: NavItem[] = useMemo(
+    const primaryLinks: NavItem[] = useMemo(
         () => [
-            // Marketing routes (prefer real routes if you have them)
-            { name: "About Us", href: "/about" },
-            { name: "Services", href: "/services" },
-            { name: "FAQ", href: "/faq" },
+            { label: "Shop", href: "/shop", match: "startsWith" },
+            { label: "Support", href: "/support", match: "exact" },
+            { label: "About", href: "/about", match: "exact" },
+            { label: "FAQ", href: "/faq", match: "exact" },
+        ],
+        []
+    );
 
-            // Store routes
-            { name: "Shop", href: "/shop" },
-            { name: "Cart", href: "/cart" },
-
-            // Support routes
-            { name: "Shipping", href: "/shipping" },
-            { name: "Returns", href: "/returns" },
-            { name: "Support", href: "/support" },
+    const supportLinks: NavItem[] = useMemo(
+        () => [
+            { label: "Shipping", href: "/shipping", match: "exact" },
+            { label: "Returns", href: "/returns", match: "exact" },
         ],
         []
     );
 
     return (
-        <div className="rounded-md max-w-sm w-full mx-auto">
-            <div className="flex-1 space-y-4 py-1">
-                <div className="sm:block">
-                    <div className="space-y-1 px-5 pt-2 pb-3">
-                        {navigation.map((item) => (
-                            <Link
-                                key={item.name}
-                                href={item.href}
-                                className={classNames(
-                                    "text-white/90 hover:bg-white/10 hover:text-white",
-                                    "block py-2 rounded-md text-base font-medium transition"
-                                )}
-                            >
-                                {item.name}
-                            </Link>
-                        ))}
+        <div className="flex h-full flex-col">
+            <div className="space-y-6">
+                <div>
+                    <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-black/40">
+                        Navigation
+                    </div>
+                    <div className="space-y-1">
+                        {primaryLinks.map((item) => {
+                            const active = isActive(pathname, item);
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={onClose}
+                                    className={itemClass(active)}
+                                >
+                                    <span>{item.label}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </div>
 
-                        <div className="mt-4" />
+                <div>
+                    <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wider text-black/40">
+                        Policies
+                    </div>
+                    <div className="space-y-1">
+                        {supportLinks.map((item) => {
+                            const active = isActive(pathname, item);
+                            return (
+                                <Link
+                                    key={item.href}
+                                    href={item.href}
+                                    onClick={onClose}
+                                    className={itemClass(active)}
+                                >
+                                    <span>{item.label}</span>
+                                </Link>
+                            );
+                        })}
+                    </div>
+                </div>
+
+                <div className=" p-3">
+                    {/* <div className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-black/40">
+                        Quick actions
+                    </div> */}
+
+                    <div className="flex flex-col gap-8">
+                        <Link
+                            href="/cart"
+                            onClick={onClose}
+                            className="inline-flex w-full items-center justify-between rounded-xl border border-black/10 bg-white px-4 py-3 text-sm font-medium text-black hover:bg-black/[0.03] transition"
+                        >
+                            <span>Cart</span>
+                            {cartQty > 0 ? (
+                                <span className="inline-flex min-w-6 items-center justify-center rounded-full border border-black/15 bg-black/5 px-2 py-0.5 text-xs text-black">
+                                    {cartQty}
+                                </span>
+                            ) : null}
+                        </Link>
 
                         <Link
-                            href={`${homePrefix}contact`}
-                            className="block text-center bg-white/10 hover:bg-white/15 text-white border border-white/15 font-medium py-2 px-4 rounded transition"
+                            href="/contact"
+                            onClick={onClose}
+                            className="inline-flex w-full items-center justify-center rounded-full border border-black/10 bg-black px-4 py-2.5 text-sm font-medium text-white hover:bg-black/90 transition"
                         >
-                            Contact Us
+                            Contact
                         </Link>
                     </div>
+                </div>
+            </div>
+
+            <div className="mt-auto pt-4">
+                <div className="rounded-2xl bg-white p-3 text-xs text-black/60 text-center">
+                    Built in-house. Supported in-house.
                 </div>
             </div>
         </div>

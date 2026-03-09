@@ -26,7 +26,6 @@ function linkClass(active: boolean) {
 }
 
 function dividerClass() {
-    // Visible on light header
     return "mx-3 h-6 w-px bg-black/10";
 }
 
@@ -35,11 +34,9 @@ export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false);
 
     useEffect(() => {
-        // Close mobile drawer on navigation so it never gets stuck open
         setIsOpen(false);
     }, [pathname]);
 
-    // Primary = store-first
     const primaryLinks: NavItem[] = useMemo(
         () => [
             { label: "Shop", href: "/shop", match: "startsWith" },
@@ -50,7 +47,6 @@ export default function Navbar() {
         []
     );
 
-    // Cart quantity badge
     const [cartQty, setCartQty] = useState<number>(0);
 
     useEffect(() => {
@@ -125,7 +121,6 @@ export default function Navbar() {
                                     );
                                 })}
 
-                                {/* Support sublinks (small, precise) */}
                                 <div className={dividerClass()} />
 
                                 <div className="flex items-center gap-2">
@@ -183,7 +178,7 @@ export default function Navbar() {
 
                         {/* MOBILE: drawer */}
                         <Drawer isOpen={isOpen} setIsOpen={setIsOpen}>
-                            <Drawerdata />
+                            <Drawerdata cartQty={cartQty} onClose={() => setIsOpen(false)} />
                         </Drawer>
                     </div>
                 </div>

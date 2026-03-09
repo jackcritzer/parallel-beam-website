@@ -13,7 +13,6 @@ type CartApiResp = {
 type CartLike = { checkoutUrl?: string | null } | null | undefined;
 
 export function checkoutUrlOnSubdomain(checkoutUrl: string | null | undefined) {
-    console.log('checkout ', checkoutUrl)
     if (!checkoutUrl) return null;
     try {
         const u = new URL(checkoutUrl);
@@ -29,7 +28,6 @@ export function goToCheckout(cart: CartLike) {
     const rewritten = checkoutUrlOnSubdomain(cart?.checkoutUrl);
     if (!rewritten) return; // optionally show toast
     window.location.assign(rewritten);
-    console.log('GO TO CHECKOUT', rewritten)
 }
 
 export default function CartClient() {
@@ -185,12 +183,12 @@ export default function CartClient() {
     const checkoutDisabled = anyBusy || !cart.checkoutUrl;
 
     return (
-        <div>
-            <div className="flex items-end justify-between gap-4">
+        <div className="overflow-y-visible">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between px-2 py-3">
                 <div>
                     <h1 className="text-3xl font-semibold text-black">Cart</h1>
                     <p className="mt-2 text-sm text-black/60">
-                        Review quantities. Lead time is shown on product pages.
+                        Lead time is shown on product pages.
                     </p>
                 </div>
 
@@ -208,7 +206,7 @@ export default function CartClient() {
                 </div>
             ) : null}
 
-            <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            <div className="mt-2 lg:mt-6 grid gap-6 lg:grid-cols-12 pb-6 overflow-visible">
                 {/* Lines */}
                 <div className="lg:col-span-8 space-y-3">
                     {cart.lines.nodes.map((line: any) => {
@@ -268,34 +266,54 @@ export default function CartClient() {
                                 key={line.id}
                                 className="rounded-2xl border border-black/10 bg-white/70 p-4 shadow-[0_12px_30px_rgba(0,0,0,0.06)]"
                             >
-                                <div className="flex items-center justify-between gap-4">
-                                    {/* image */}
-                                    <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-white/60">
-                                        {line.merchandise.image?.url ? (
-                                            <Image
-                                                src={line.merchandise.image.url}
-                                                alt={line.merchandise.image.altText ?? line.merchandise.product.title}
-                                                fill
-                                                className="object-cover"
-                                                sizes="80px"
-                                            />
-                                        ) : (
-                                            <div className="h-full w-full" />
-                                        )}
-                                    </div>
+                                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                                    <div className="flex min-w-0 items-start gap-4">
+                                        {/* image */}
+                                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-black/10 bg-white/60 sm:h-20 sm:w-20">
+                                            {line.merchandise.image?.url ? (
+                                                <Image
+                                                    src={line.merchandise.image.url}
+                                                    alt={line.merchandise.image.altText ?? line.merchandise.product.title}
+                                                    fill
+                                                    className="object-cover"
+                                                    sizes="80px"
+                                                />
+                                            ) : (
+                                                <div className="h-full w-full" />
+                                            )}
+                                        </div>
 
-                                    {/* details */}
-                                    <div className="min-w-0 flex-1">
-                                        <div className="font-medium text-black">{line.merchandise.product.title}</div>
-                                        <div className="mt-1 text-sm text-black/70">Variant: {line.merchandise.title}</div>
-                                        <div className="mt-1 text-sm text-black/70">
-                                            {formatMoney(line.merchandise.price.amount, line.merchandise.price.currencyCode)}
+                                        {/* details */}
+                                        <div className="min-w-0 flex-1">
+                                            <div className="font-medium leading-6 text-black">
+                                                {line.merchandise.product.title}
+                                            </div>
+
+                                            {line.merchandise.title !== "Default Title" ? (
+                                                <div className="mt-1 text-sm text-black/70">
+                                                    Variant: {line.merchandise.title}
+                                                </div>
+                                            ) : null}
+
+                                            <div className="mt-1 text-sm text-black/70">
+                                                {formatMoney(line.merchandise.price.amount, line.merchandise.price.currencyCode)}
+                                            </div>
+
+                                            {/* <div className="mt-2 text-xs text-black/60 sm:hidden">
+                                                {madeToOrder ? (
+                                                    <span>Made to order. Lead time shown on the product page.</span>
+                                                ) : typeof maxAvail === "number" ? (
+                                                    <span>{atMax ? `Max available reached (${maxAvail}).` : `${maxAvail} available.`}</span>
+                                                ) : (
+                                                    <span>Availability shown at checkout.</span>
+                                                )}
+                                            </div> */}
                                         </div>
                                     </div>
 
                                     {/* controls */}
-                                    <div className="flex flex-col items-end gap-2">
-                                        <div className="flex items-center gap-2">
+                                    <div className="flex w-full flex-col gap-2 sm:w-auto sm:min-w-[240px] sm:items-end">
+                                        <div className="flex items-center justify-between gap-2 sm:justify-end">
                                             <div className="flex items-center rounded-xl border border-black/10 bg-white">
                                                 <button
                                                     disabled={busy || qty <= 1}
@@ -345,7 +363,7 @@ export default function CartClient() {
                                             </button>
                                         </div>
 
-                                        <div className="text-xs text-black/60">
+                                        {/* <div className="hidden text-xs text-black/60 sm:block">
                                             {madeToOrder ? (
                                                 <span>Made to order. Lead time shown on the product page.</span>
                                             ) : typeof maxAvail === "number" ? (
@@ -353,7 +371,7 @@ export default function CartClient() {
                                             ) : (
                                                 <span>Availability shown at checkout.</span>
                                             )}
-                                        </div>
+                                        </div> */}
                                     </div>
                                 </div>
                             </div>
@@ -413,7 +431,7 @@ export default function CartClient() {
                             /* href={cart.checkoutUrl} */
                             aria-disabled={checkoutDisabled}
                             className={[
-                                "mt-4 inline-flex w-full items-center justify-center rounded-full border border-black/10 px-5 py-2 text-sm font-medium transition",
+                                "mt-6 inline-flex w-full items-center justify-center rounded-full border border-black/10 px-5 py-2 text-sm font-medium transition",
                                 checkoutDisabled
                                     ? "bg-black/5 text-black/40 cursor-not-allowed"
                                     : "bg-black text-white hover:bg-black/90",
@@ -425,14 +443,14 @@ export default function CartClient() {
                             {anyBusy ? "Updating…" : "Checkout"}
                         </button>
 
-                        <div className="mt-3 sm:hidden">
+                        {/* <div className="mt-3 sm:hidden">
                             <Link
                                 href="/shop"
                                 className="inline-flex w-full items-center justify-center rounded-full border border-black/10 bg-white px-5 py-2 text-sm font-medium text-black hover:bg-black/5"
                             >
                                 Continue shopping
                             </Link>
-                        </div>
+                        </div> */}
                     </div>
                 </div>
             </div>
